@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Publication Name</title>
+  <title>Ahah Shush</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -22,6 +23,7 @@
 
     /* Masthead */
     .masthead {
+      position: relative;
       border-top: 4px solid #121212;
       border-bottom: 1px solid #121212;
       padding: 1.5rem 0 0.75rem;
@@ -57,7 +59,67 @@
       justify-content: center;
       align-items: center;
       gap: 1.5rem;
-      flex-wrap: wrap;
+    }
+
+    /* Burger Menu */
+    .menu-wrapper {
+      position: absolute;
+      top: 1.2rem;
+      right: 0;
+    }
+
+    .burger-btn {
+      background: none;
+      border: 1px solid #d4d2cd;
+      color: #121212;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 0.35rem 0.55rem;
+    }
+
+    .burger-btn:hover {
+      border-color: #121212;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.35rem);
+      background: #fcfbf9;
+      border: 1px solid #121212;
+      min-width: 170px;
+      z-index: 100;
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-menu button {
+      display: block;
+      width: 100%;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid #e5e2dc;
+      padding: 0.65rem 0.9rem;
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #121212;
+    }
+
+    .dropdown-menu button:last-child {
+      border-bottom: 0;
+    }
+
+    .dropdown-menu button:hover {
+      background: #121212;
+      color: #fcfbf9;
     }
 
     .nav-btn {
@@ -104,15 +166,17 @@
       font-size: clamp(1.9rem, 4vw, 2.7rem);
       line-height: 1.1;
       letter-spacing: -0.02em;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
       cursor: pointer;
     }
     .lead h2:hover { text-decoration: underline; }
 
+    /* Smaller subtext under headline */
     .standfirst {
-      font-size: 1.15rem;
-      color: #333;
-      max-width: 720px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #444;
+      max-width: 680px;
       margin-bottom: 1.25rem;
     }
 
@@ -141,15 +205,15 @@
     .card h3 {
       font-size: 1.35rem;
       line-height: 1.2;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.4rem;
       cursor: pointer;
     }
     .card h3:hover { text-decoration: underline; }
-    .card p { font-size: 0.95rem; color: #333; }
+    .card p { font-size: 0.88rem; line-height: 1.45; color: #444; }
 
     /* Article Reader */
     .article-view { max-width: 680px; margin: 0 auto; }
-    .article-view h2 { font-size: 2.4rem; line-height: 1.1; margin-bottom: 0.75rem; }
+    .article-view h2 { font-size: 2.4rem; line-height: 1.1; margin-bottom: 0.6rem; }
     .article-body { font-size: 1.12rem; line-height: 1.75; margin-top: 1.5rem; }
     .article-body p { margin-bottom: 1.2rem; }
     .article-body h3 { font-size: 1.4rem; margin: 1.75rem 0 0.6rem; }
@@ -266,25 +330,24 @@
 <body>
 
   <header class="masthead">
+    <div class="menu-wrapper">
+      <button class="burger-btn" id="burger-btn" aria-label="Menu" onclick="toggleMenu(event)">&#9776;</button>
+      <div class="dropdown-menu" id="dropdown-menu">
+        <button onclick="withPin(() => openEditor())">+ Write Essay</button>
+        <button onclick="withPin(() => exportHTML())">Export HTML</button>
+      </div>
+    </div>
+
     <h1><a href="#" onclick="showHome(); return false;" id="site-title">Ahah Shush</a></h1>
-    <p class="tagline" id="site-tagline">Doing learning things  I might make some good points.</p>
+    <p class="tagline" id="site-tagline">Doing learning things I might make some good points.</p>
     <nav>
       <a href="#" onclick="showHome(); return false;">Front Page</a>
-      <button class="nav-btn primary" onclick="openEditor()">+ Write</button>
-      <button class="nav-btn" onclick="exportHTML()">Export HTML</button>
     </nav>
   </header>
 
   <main>
     <!-- Front Page View -->
-    <section id="home-view">
-        <article class="lead">
-          <div class="meta"><span class="kicker">Essay</span> · <time>18 Dec 2026</time></div>
-          <h2 onclick="openArticle('1797607730820')">Why should the monarchy exist?</h2>
-          <p class="standfirst">The British royal family have been maintaining their economic privileges, and heightened position in society since 927. Is it time for Britain to move on and no longer endorse and legitimate nepotism in society?</p>
-          
-        </article>
-      </section>
+    <section id="home-view"></section>
 
     <!-- Single Article View -->
     <section id="article-view" class="article-view hidden"></section>
@@ -340,16 +403,47 @@
   </main>
 
   <footer>
-    <p>© <span id="year">2026</span></p>
+    <p>&copy; <span id="year">2026</span></p>
   </footer>
 
   <!-- Stored posts live here when exported to GitHub Pages -->
-  <script id="baked-posts" type="application/json">[{"id":"1797607730820","title":"Why should the monarchy exist?","category":"Essay","date":"2026-12-18","standfirst":"The British royal family have been maintaining their economic privileges, and heightened position in society since 927. Is it time for Britain to move on and no longer endorse and legitimate nepotism in society?","cover":"","body":"I will continue..."}]</script>
+  <script id="baked-posts" type="application/json">[]</script>
 
   <script>
     const STORAGE_KEY = 'newspaper_blog_posts_v1';
+    const ADMIN_PIN = '4566';
+    const SESSION_KEY = 'blog_pin_unlocked';
     let editingId = null;
     let coverDataUrl = '';
+
+    function toggleMenu(e) {
+      e.stopPropagation();
+      document.getElementById('dropdown-menu').classList.toggle('open');
+    }
+
+    function closeMenu() {
+      document.getElementById('dropdown-menu').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-wrapper')) closeMenu();
+    });
+
+    function withPin(action) {
+      closeMenu();
+      if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+        action();
+        return;
+      }
+      const entered = prompt('Enter PIN:');
+      if (entered === null) return;
+      if (entered.trim() === ADMIN_PIN) {
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        action();
+      } else {
+        alert('Incorrect PIN.');
+      }
+    }
 
     function loadPosts() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -373,6 +467,7 @@
     }
 
     function showHome() {
+      closeMenu();
       document.getElementById('home-view').classList.remove('hidden');
       document.getElementById('article-view').classList.add('hidden');
       document.getElementById('editor-view').classList.remove('active');
@@ -382,7 +477,7 @@
     function renderHome() {
       const container = document.getElementById('home-view');
       if (!posts.length) {
-        container.innerHTML = `<div class="empty-state">No articles yet. Click <strong>+ Write</strong> above to publish your first piece.</div>`;
+        container.innerHTML = `<div class="empty-state">No articles yet. Open the menu (&#9776;) to publish your first piece.</div>`;
         return;
       }
 
@@ -424,8 +519,8 @@
         <div class="article-actions">
           <a href="#" onclick="showHome(); return false;">&larr; Front Page</a>
           <div>
-            <button class="nav-btn" onclick="openEditor('${p.id}')">Edit</button>
-            <button class="nav-btn" onclick="deleteArticle('${p.id}')">Delete</button>
+            <button class="nav-btn" onclick="withPin(() => openEditor('${p.id}'))">Edit</button>
+            <button class="nav-btn" onclick="withPin(() => deleteArticle('${p.id}'))">Delete</button>
           </div>
         </div>
         <div class="meta"><span class="kicker">${p.category || 'Essay'}</span> &middot; <time>${formatDate(p.date)}</time></div>
@@ -541,6 +636,5 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     showHome();
   </script>
-
-
-</body></html>
+</body>
+</html>
