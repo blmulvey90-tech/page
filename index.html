@@ -1,1373 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Dispatch — Academic Essays & World Commentary</title>
-    <!-- Classic Editorial Fonts: Newsreader (Serif) & Inter (Sans-serif) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Newsreader"', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
-                        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"Helvetica Neue"', 'sans-serif'],
-                    },
-                    colors: {
-                        paper: '#FCFBF9',
-                        ink: '#121212',
-                        muted: '#595959',
-                        rule: '#DCDCDC',
-                        'rule-dark': '#121212',
-                        navy: '#052962',
-                        crimson: '#C70000',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Strict Editorial Broadsheet Rules: Sharp corners, crisp hairlines, no shadows */
-        * {
-            border-radius: 0 !important;
-        }
-        body {
-            background-color: #FCFBF9;
-            color: #121212;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-        .font-editorial {
-            font-family: 'Newsreader', Georgia, serif;
-        }
-        /* Editorial Drop Cap for Article Reader */
-        .article-body > p:first-of-type::first-letter {
-            font-family: 'Newsreader', Georgia, serif;
-            float: left;
-            font-size: 4.1rem;
-            line-height: 0.78;
-            padding-top: 4px;
-            padding-right: 10px;
-            padding-bottom: 2px;
-            font-weight: 700;
-            color: #052962;
-        }
-        .article-body p {
-            margin-bottom: 1.5rem;
-            line-height: 1.78;
-            font-size: 1.125rem;
-            font-family: 'Newsreader', Georgia, serif;
-            color: #1a1a1a;
-        }
-        .article-body h2 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.65rem;
-            font-weight: 700;
-            margin-top: 2.25rem;
-            margin-bottom: 0.9rem;
-            line-height: 1.25;
-            border-top: 1px solid #DCDCDC;
-            padding-top: 1rem;
-        }
-        .article-body h3 {
-            font-family: 'Inter', sans-serif;
-            font-size: 1.05rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-top: 1.75rem;
-            margin-bottom: 0.75rem;
-            color: #052962;
-        }
-        .article-body blockquote {
-            border-left: 3px solid #C70000;
-            padding-left: 1.25rem;
-            margin: 2rem 0;
-            font-family: 'Newsreader', Georgia, serif;
-            font-style: italic;
-            font-size: 1.35rem;
-            line-height: 1.5;
-            color: #222;
-        }
-        .article-body ul {
-            list-style-type: square;
-            margin-left: 1.5rem;
-            margin-bottom: 1.5rem;
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.1rem;
-            line-height: 1.7;
-        }
-        .article-body a {
-            color: #052962;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-        .article-body img {
-            width: 100%;
-            height: auto;
-            margin: 1.75rem 0 0.5rem 0;
-            border: 1px solid #DCDCDC;
-            display: block;
-        }
-        /* Editor Surface */
-        #editor-visual:focus {
-            outline: none;
-        }
-        #editor-visual:empty:before {
-            content: attr(data-placeholder);
-            color: #888;
-            font-style: italic;
-        }
-        /* Smooth underline hover for headlines */
-        .headline-link:hover {
-            text-decoration: underline;
-            text-decoration-thickness: 1.5px;
-            text-underline-offset: 3px;
-        }
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FCFBF9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #C4C4C4;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #121212;
-        }
-        .kicker {
-            font-family: 'Inter', sans-serif;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #C70000;
-        }
-        .kicker-navy {
-            color: #052962;
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- NOTIFICATION TOAST (Replaces alert/confirm) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- CUSTOM CONFIRMATION MODAL -->
-    <div id="confirm-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-paper border-2 border-ink max-w-md w-full p-6">
-            <div class="kicker mb-2">Confirmation Required</div>
-            <h3 id="confirm-title" class="font-editorial text-2xl font-bold mb-2">Are you sure?</h3>
-            <p id="confirm-message" class="text-sm text-muted mb-6 leading-relaxed"></p>
-            <div class="flex justify-end gap-3 border-t border-rule pt-4">
-                <button id="confirm-cancel" class="px-4 py-2 text-xs font-bold uppercase tracking-wider border border-ink hover:bg-ink hover:text-paper transition-colors">Cancel</button>
-                <button id="confirm-ok" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-crimson text-white hover:bg-ink transition-colors">Confirm</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SETTINGS & GITHUB PAGES EXPORT MODAL -->
-    <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-paper border-2 border-ink max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-ink pb-3 mb-5">
-                <div>
-                    <div class="kicker kicker-navy">Publication & Publishing</div>
-                    <h2 class="font-editorial text-2xl font-bold">Settings & GitHub Pages Export</h2>
-                </div>
-                <button onclick="closeSettingsModal()" class="text-sm font-bold uppercase tracking-wider px-2 py-1 border border-transparent hover:border-ink">Close ✕</button>
-            </div>
-
-            <!-- Publication Identity -->
-            <div class="space-y-4 mb-6">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider mb-1">Publication Name (Masthead)</label>
-                    <input id="setting-pub-name" type="text" class="w-full border border-ink bg-white px-3 py-2 font-editorial text-lg focus:outline-none focus:border-navy">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider mb-1">Tagline / Strapline</label>
-                    <input id="setting-pub-tagline" type="text" class="w-full border border-ink bg-white px-3 py-2 text-sm focus:outline-none focus:border-navy">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider mb-1">Default Author Name</label>
-                    <input id="setting-pub-author" type="text" class="w-full border border-ink bg-white px-3 py-2 text-sm focus:outline-none focus:border-navy">
-                </div>
-                <button onclick="savePublicationSettings()" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-navy text-white hover:bg-ink transition-colors">Save Masthead Settings</button>
-            </div>
-
-            <!-- GitHub Pages Workflow -->
-            <div class="border-t-2 border-ink pt-5 space-y-4">
-                <div class="kicker">GitHub Pages Deployment</div>
-                <p class="text-xs text-muted leading-relaxed">
-                    Because this site is a single self-contained HTML file with no backend, you can bake all your current essays and compressed images directly into a new <code class="bg-gray-200 px-1">index.html</code> and push it straight to your GitHub Pages repository.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button onclick="exportFullSiteHTML()" class="p-3 border border-ink bg-ink text-paper text-left hover:bg-navy transition-colors">
-                        <div class="text-xs font-bold uppercase tracking-wider">Download index.html</div>
-                        <div class="text-[11px] opacity-80 mt-1">Complete site with all posts baked in for GitHub Pages.</div>
-                    </button>
-                    <button onclick="exportJSONBackup()" class="p-3 border border-ink bg-white text-ink text-left hover:bg-gray-100 transition-colors">
-                        <div class="text-xs font-bold uppercase tracking-wider">Export JSON Backup</div>
-                        <div class="text-[11px] text-muted mt-1">Save a lightweight archive of all your articles.</div>
-                    </button>
-                </div>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-rule">
-                    <label class="text-xs font-bold uppercase tracking-wider cursor-pointer hover:text-navy underline underline-offset-2">
-                        Import JSON Backup
-                        <input type="file" accept=".json" class="hidden" onchange="importJSONBackup(event)">
-                    </label>
-                    <button onclick="promptResetDemoData()" class="text-xs font-bold uppercase tracking-wider text-crimson hover:underline text-left sm:text-right">Reset to Starter Articles</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MASTHEAD HEADER -->
-    <header class="w-full border-b-2 border-ink bg-paper">
-        <!-- Top Utility Bar -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-rule py-2 flex flex-wrap justify-between items-center text-[11px] uppercase tracking-wider font-medium text-muted gap-2">
-            <div class="flex items-center gap-4">
-                <span id="current-date" class="font-semibold text-ink"></span>
-                <span class="hidden sm:inline border-l border-rule pl-4">London Edition</span>
-                <span class="hidden md:inline border-l border-rule pl-4">Academic & World Commentary</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <button onclick="openSettingsModal()" class="hover:text-ink transition-colors">Masthead & Export</button>
-                <button onclick="exportFullSiteHTML()" class="hidden sm:inline text-navy font-bold hover:underline">Export for GitHub Pages</button>
-            </div>
-        </div>
-
-        <!-- Main Title Masthead -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center cursor-pointer" onclick="showFrontPage()">
-            <h1 id="masthead-title" class="font-editorial text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-ink leading-none">
-                The Dispatch
-            </h1>
-            <p id="masthead-tagline" class="font-editorial italic text-sm sm:text-base text-muted mt-2 tracking-wide">
-                Essays on political economy, global affairs, culture, and the ideas shaping our time
-            </p>
-        </div>
-
-        <!-- Primary Navigation & Section Filters -->
-        <nav class="border-t border-ink bg-paper sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between min-h-[44px]">
-                <div id="section-nav" class="flex items-center overflow-x-auto no-scrollbar py-1 gap-5 sm:gap-6 text-xs font-bold uppercase tracking-wider">
-                    <!-- Populated via JS -->
-                </div>
-                <div class="flex items-center border-l border-rule pl-4 py-1.5 ml-2 shrink-0">
-                    <button onclick="openEditor(null)" class="px-3.5 py-1.5 bg-navy text-white text-xs font-bold uppercase tracking-wider hover:bg-crimson transition-colors flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                        Write / Editor
-                    </button>
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-        <!-- =========================================
-             VIEW 1: FRONT PAGE NEWSPAPER LAYOUT
-             ========================================= -->
-        <section id="view-frontpage" class="space-y-10">
-            <!-- Section Filter Indicator (only shown when filtered) -->
-            <div id="filter-banner" class="hidden border-b border-ink pb-2 flex justify-between items-baseline">
-                <h2 id="filter-heading" class="font-editorial text-3xl font-bold text-navy"></h2>
-                <button onclick="setSectionFilter('All')" class="text-xs font-bold uppercase tracking-wider hover:underline">View All Sections</button>
-            </div>
-
-            <!-- Above the Fold: Asymmetric Editorial Grid -->
-            <div id="above-fold-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-b-2 border-ink">
-                <!-- Populated dynamically via JS -->
-            </div>
-
-            <!-- Below the Fold: 3-Column Essays & Commentary Grid -->
-            <div id="below-fold-section">
-                <div class="flex items-baseline justify-between border-b border-ink pb-2 mb-6">
-                    <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-ink">Essays, Analysis & Commentary</h2>
-                    <span id="article-count-label" class="text-[11px] font-medium text-muted uppercase tracking-wider"></span>
-                </div>
-                <div id="below-fold-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
-                    <!-- Populated dynamically via JS -->
-                </div>
-            </div>
-
-            <!-- Empty State -->
-            <div id="empty-state" class="hidden text-center py-20 border border-rule bg-white">
-                <p class="font-editorial text-2xl text-muted italic mb-4">No dispatches filed in this section yet.</p>
-                <button onclick="openEditor(null)" class="px-5 py-2.5 bg-ink text-paper text-xs font-bold uppercase tracking-wider hover:bg-navy transition-colors">Write the First Essay</button>
-            </div>
-        </section>
-
-        <!-- =========================================
-             VIEW 2: ARTICLE READER VIEW
-             ========================================= -->
-        <section id="view-reader" class="hidden">
-            <!-- Reader Action Bar -->
-            <div class="flex flex-wrap justify-between items-center border-b border-rule pb-4 mb-8 gap-3">
-                <button onclick="showFrontPage()" class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 hover:text-navy">
-                    ← Back to Front Page
-                </button>
-                <div class="flex items-center gap-3">
-                    <button id="reader-export-btn" class="px-3 py-1.5 border border-rule text-xs font-bold uppercase tracking-wider hover:border-ink transition-colors">Export Standalone HTML</button>
-                    <button id="reader-edit-btn" class="px-3 py-1.5 border border-ink text-xs font-bold uppercase tracking-wider hover:bg-navy hover:text-white transition-colors">Edit Article</button>
-                    <button id="reader-delete-btn" class="px-3 py-1.5 border border-crimson text-crimson text-xs font-bold uppercase tracking-wider hover:bg-crimson hover:text-white transition-colors">Delete</button>
-                </div>
-            </div>
-
-            <article class="max-w-3xl mx-auto">
-                <header class="text-left sm:text-center mb-8">
-                    <div id="reader-kicker" class="kicker mb-3"></div>
-                    <h1 id="reader-title" class="font-editorial text-4xl sm:text-5xl font-bold leading-[1.1] tracking-tight text-ink mb-4"></h1>
-                    <p id="reader-standfirst" class="font-editorial text-xl sm:text-2xl text-muted leading-snug mb-6"></p>
-                    <div class="flex flex-wrap sm:justify-center items-center gap-x-4 gap-y-1 text-xs uppercase tracking-wider border-y border-rule py-3 text-muted">
-                        <span class="font-bold text-ink" id="reader-author"></span>
-                        <span>|</span>
-                        <span id="reader-date"></span>
-                        <span>|</span>
-                        <span id="reader-readtime"></span>
-                    </div>
-                </header>
-
-                <!-- Lead Image Figure -->
-                <figure id="reader-figure" class="mb-10">
-                    <img id="reader-cover-img" src="" alt="" class="w-full h-auto max-h-[540px] object-cover border border-rule">
-                    <figcaption id="reader-cover-caption" class="text-xs text-muted italic mt-2 pb-2 border-b border-rule text-left"></figcaption>
-                </figure>
-
-                <!-- Single-column Article Body -->
-                <div id="reader-body" class="article-body max-w-[680px] mx-auto"></div>
-
-                <!-- Tags Footer -->
-                <div id="reader-tags-wrap" class="max-w-[680px] mx-auto mt-12 pt-5 border-t border-ink flex flex-wrap items-center gap-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-muted mr-2">Topics:</span>
-                    <div id="reader-tags" class="flex flex-wrap gap-2"></div>
-                </div>
-            </article>
-        </section>
-
-        <!-- =========================================
-             VIEW 3: BUILT-IN HTML ARTICLE EDITOR
-             ========================================= -->
-        <section id="view-editor" class="hidden">
-            <!-- Editor Header Toolbar -->
-            <div class="flex flex-wrap justify-between items-center border-b-2 border-ink pb-4 mb-6 gap-4">
-                <div>
-                    <div class="kicker kicker-navy" id="editor-mode-label">New Dispatch</div>
-                    <h2 class="font-editorial text-3xl font-bold leading-tight">Editorial Desk</h2>
-                </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="cancelEditor()" class="px-4 py-2 border border-ink text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors">Cancel</button>
-                    <button onclick="toggleEditorPreview()" id="editor-preview-btn" class="px-4 py-2 border border-navy text-navy text-xs font-bold uppercase tracking-wider hover:bg-navy hover:text-white transition-colors">Preview</button>
-                    <button onclick="saveArticle()" class="px-5 py-2 bg-navy text-white text-xs font-bold uppercase tracking-wider hover:bg-crimson transition-colors">Publish to Front Page</button>
-                </div>
-            </div>
-
-            <!-- Editor Main Area (Form + Visual/HTML Surface) -->
-            <div id="editor-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                
-                <!-- Left Column: Article Metadata & Cover Image Upload -->
-                <aside class="lg:col-span-4 space-y-5 lg:border-r lg:border-rule lg:pr-6">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Section / Category</label>
-                        <select id="ed-category" class="w-full border border-ink bg-white px-3 py-2 text-sm focus:outline-none focus:border-navy">
-                            <option value="Economics & Policy">Economics & Policy</option>
-                            <option value="World Affairs">World Affairs</option>
-                            <option value="Essays">Essays</option>
-                            <option value="Culture">Culture</option>
-                            <option value="Commentary">Commentary</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Author Byline</label>
-                        <input id="ed-author" type="text" placeholder="e.g., Eleanor Vance" class="w-full border border-ink bg-white px-3 py-2 text-sm focus:outline-none focus:border-navy">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Publication Date</label>
-                            <input id="ed-date" type="date" class="w-full border border-ink bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-navy">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Est. Read Time</label>
-                            <input id="ed-readtime" type="text" readonly class="w-full border border-rule bg-gray-50 px-2.5 py-2 text-xs text-muted">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Tags (comma separated)</label>
-                        <input id="ed-tags" type="text" placeholder="macroeconomics, europe, policy" class="w-full border border-ink bg-white px-3 py-2 text-sm focus:outline-none focus:border-navy">
-                    </div>
-
-                    <!-- Featured Toggle -->
-                    <div class="border-t border-rule pt-4 flex items-center gap-2.5">
-                        <input id="ed-featured" type="checkbox" class="w-4 h-4 accent-navy cursor-pointer">
-                        <label for="ed-featured" class="text-xs font-bold uppercase tracking-wider cursor-pointer">Set as Front Page Lead Story</label>
-                    </div>
-
-                    <!-- Cover Image File Uploader (Drag & Drop + Browse) -->
-                    <div class="border-t border-rule pt-4 space-y-2.5">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider">Cover / Lead Photograph</label>
-                        <div id="cover-dropzone" class="border border-dashed border-ink bg-white p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors">
-                            <input id="cover-file-input" type="file" accept="image/*" class="hidden">
-                            <p class="text-xs font-medium text-ink">Click to browse or drag & drop image</p>
-                            <p class="text-[10px] text-muted mt-1">Auto-compressed to save localStorage space</p>
-                        </div>
-                        <!-- Live Cover Preview -->
-                        <div id="cover-preview-wrap" class="hidden relative border border-rule bg-white">
-                            <img id="cover-preview-img" src="" alt="Cover Preview" class="w-full h-40 object-cover">
-                            <button type="button" onclick="clearCoverImage()" class="absolute top-1.5 right-1.5 bg-ink text-white text-[10px] font-bold uppercase px-2 py-0.5 hover:bg-crimson">Remove</button>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted mb-1">Photo Caption / Credit</label>
-                            <input id="ed-cover-caption" type="text" placeholder="e.g., The Bank of England, Threadneedle Street. Photograph: Archive" class="w-full border border-rule bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-ink">
-                        </div>
-                    </div>
-                </aside>
-
-                <!-- Right Column: Headline, Standfirst & Rich HTML Body Editor -->
-                <div class="lg:col-span-8 space-y-4">
-                    <div>
-                        <input id="ed-title" type="text" placeholder="Enter your headline..." class="w-full font-editorial text-3xl sm:text-4xl font-bold bg-transparent border-b border-rule pb-2 focus:outline-none focus:border-ink placeholder:text-gray-400">
-                    </div>
-                    <div>
-                        <textarea id="ed-standfirst" rows="2" placeholder="Write a sharp standfirst / subheading summarizing the argument..." class="w-full font-editorial text-lg text-muted bg-transparent border-b border-rule pb-2 focus:outline-none focus:border-ink resize-none placeholder:text-gray-400"></textarea>
-                    </div>
-
-                    <!-- Formatting Toolbar -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-ink p-1.5">
-                        <div class="flex flex-wrap items-center gap-1" id="format-buttons">
-                            <button type="button" onclick="execFormat('bold')" title="Bold" class="px-2.5 py-1 text-xs font-bold border border-transparent hover:border-ink hover:bg-gray-100">B</button>
-                            <button type="button" onclick="execFormat('italic')" title="Italic" class="px-2.5 py-1 text-xs font-serif italic font-bold border border-transparent hover:border-ink hover:bg-gray-100">I</button>
-                            <span class="w-px h-4 bg-rule mx-1"></span>
-                            <button type="button" onclick="execBlock('h2')" title="Subheading H2" class="px-2 py-1 text-xs font-bold border border-transparent hover:border-ink hover:bg-gray-100">H2</button>
-                            <button type="button" onclick="execBlock('h3')" title="Section Kicker H3" class="px-2 py-1 text-xs font-bold border border-transparent hover:border-ink hover:bg-gray-100">H3</button>
-                            <button type="button" onclick="execBlock('blockquote')" title="Blockquote" class="px-2 py-1 text-xs font-bold border border-transparent hover:border-ink hover:bg-gray-100">“Quote”</button>
-                            <button type="button" onclick="execFormat('insertUnorderedList')" title="Bullet List" class="px-2 py-1 text-xs font-bold border border-transparent hover:border-ink hover:bg-gray-100">• List</button>
-                            <button type="button" onclick="insertLinkPrompt()" title="Insert Link" class="px-2 py-1 text-xs font-bold border border-transparent hover:border-ink hover:bg-gray-100 underline">Link</button>
-                            <span class="w-px h-4 bg-rule mx-1"></span>
-                            <!-- Inline Image File Picker -->
-                            <label class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-gray-100 border border-rule hover:border-ink cursor-pointer flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                Insert Image
-                                <input id="inline-image-input" type="file" accept="image/*" class="hidden" onchange="handleInlineImageUpload(event)">
-                            </label>
-                        </div>
-                        <button type="button" id="toggle-source-btn" onclick="toggleHTMLSourceMode()" class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border border-ink bg-paper hover:bg-ink hover:text-white transition-colors">
-                            &lt;/&gt; HTML Source
-                        </button>
-                    </div>
-
-                    <!-- Visual Rich Text Editor -->
-                    <div id="editor-visual" contenteditable="true" data-placeholder="Begin writing your essay here..." class="article-body min-h-[420px] bg-white border border-ink p-6 sm:p-8 overflow-y-auto"></div>
-
-                    <!-- Raw HTML Source Editor (Hidden by default) -->
-                    <textarea id="editor-source" class="hidden w-full min-h-[420px] bg-[#141414] text-[#E6E6E6] font-mono text-xs leading-relaxed p-5 border border-ink focus:outline-none"></textarea>
-
-                    <div class="flex justify-between items-center text-[11px] text-muted uppercase tracking-wider">
-                        <span id="editor-wordcount">0 words</span>
-                        <span>Changes saved locally upon publishing</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Live Preview Pane inside Editor -->
-            <div id="editor-live-preview" class="hidden max-w-3xl mx-auto bg-white border border-ink p-6 sm:p-10">
-                <div class="kicker mb-2" id="prev-kicker"></div>
-                <h1 class="font-editorial text-4xl sm:text-5xl font-bold mb-4 leading-tight" id="prev-title"></h1>
-                <p class="font-editorial text-xl text-muted mb-6" id="prev-standfirst"></p>
-                <div class="flex items-center gap-3 text-xs uppercase tracking-wider border-y border-rule py-2.5 mb-8 text-muted">
-                    <span class="font-bold text-ink" id="prev-author"></span>
-                    <span>|</span>
-                    <span id="prev-date"></span>
-                    <span>|</span>
-                    <span id="prev-readtime"></span>
-                </div>
-                <figure id="prev-figure" class="mb-8 hidden">
-                    <img id="prev-cover" src="" class="w-full h-auto max-h-[460px] object-cover border border-rule">
-                    <figcaption id="prev-caption" class="text-xs text-muted italic mt-2"></figcaption>
-                </figure>
-                <div id="prev-body" class="article-body"></div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- BROADSHEET FOOTER -->
-    <footer class="border-t-2 border-ink bg-paper mt-16 py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-            <div>
-                <div id="footer-pub-name" class="font-editorial text-2xl font-bold">The Dispatch</div>
-                <p class="text-xs text-muted mt-1">An independent journal of academic essays, political economy, and global commentary. Built for GitHub Pages.</p>
-            </div>
-            <div class="flex flex-wrap gap-5 text-xs font-bold uppercase tracking-wider">
-                <button onclick="showFrontPage()" class="hover:text-navy">Front Page</button>
-                <button onclick="openEditor(null)" class="hover:text-navy">Write</button>
-                <button onclick="openSettingsModal()" class="hover:text-navy">Export & Settings</button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- EMBEDDED DATA & APPLICATION SCRIPT -->
-    <script id="baked-data-script" type="application/json">null</script>
-    <script>
-        /* =====================================================================
-           STARTER EDITORIAL CONTENT (4 Realistic Academic & Commentary Pieces)
-           ===================================================================== */
-        const SECTIONS = ['All', 'Economics & Policy', 'World Affairs', 'Essays', 'Culture', 'Commentary'];
-
-        const DEFAULT_SETTINGS = {
-            pubName: 'The Dispatch',
-            tagline: 'Essays on political economy, global affairs, culture, and the ideas shaping our time',
-            defaultAuthor: 'Eleanor Vance'
-        };
-
-        const STARTER_ARTICLES = [
-            {
-                id: 'art-1',
-                title: 'The Quiet Return of Industrial Policy in a Post-Consensus Europe',
-                standfirst: 'After three decades of deferring to market allocation, capitals from Berlin to London are rediscovering the strategic necessity of state capacity—and confronting its fiscal limits.',
-                category: 'Economics & Policy',
-                author: 'Eleanor Vance',
-                date: '2026-12-14',
-                readTime: '6 min read',
-                tags: ['Macroeconomics', 'Europe', 'Fiscal Policy'],
-                featured: true,
-                coverImage: 'https://placehold.co/1200x720/052962/FCFBF9?text=EUROPEAN+INDUSTRIAL+POLICY',
-                coverCaption: 'Architectural study of modern European institutional finance. Illustration: The Dispatch Archive.',
-                bodyHTML: `<p>For the better part of a generation, the phrase “industrial policy” carried a faint whiff of nostalgia—an artefact of 1970s corporatism politely retired alongside heavy manufacturing subsidies and fixed exchange rates. Yet across Europe today, the intellectual consensus has shifted with remarkable speed. Supply-chain fragility, energy insecurity, and the capital demands of decarbonisation have pushed ministries of finance back into the business of directing investment.</p>
-<h2>The Fiscal Trilemma</h2>
-<p>The challenge is no longer whether states should intervene, but how they can afford to do so without destabilising sovereign bond markets. Unlike the United States, which pairs ambitious green subsidies with the exorbitant privilege of the dollar, European economies face tighter borrowing constraints and fragmented capital markets.</p>
-<blockquote>“A continent that regulates with precision but finances with hesitation will inevitably import the technologies of the next century.”</blockquote>
-<p>If policymakers wish to avoid a slow erosion of competitiveness, they must reconcile three competing priorities: maintaining credible debt trajectories, preserving the integrity of the single market, and mobilising private institutional savings toward productive domestic infrastructure.</p>
-<h3>Key Takeaways for 2027</h3>
-<ul>
-<li>Energy pricing remains the single largest structural drag on continental heavy industry.</li>
-<li>Harmonising capital markets offers higher long-term returns than reactive national subsidies.</li>
-<li>Public procurement rules must reward resilience alongside lowest-unit cost.</li>
-</ul>`
-            },
-            {
-                id: 'art-2',
-                title: 'Middle Powers and the Architecture of Strategic Hedging',
-                standfirst: 'As great-power rivalry hardens, nations across Southeast Asia and the Gulf are refusing binary alignment in favour of nimble, transactional diplomacy.',
-                category: 'World Affairs',
-                author: 'Marcus Sterling',
-                date: '2026-12-11',
-                readTime: '5 min read',
-                tags: ['Geopolitics', 'Diplomacy', 'Asia'],
-                featured: false,
-                coverImage: 'https://placehold.co/800x530/1C2833/FCFBF9?text=GLOBAL+DIPLOMACY',
-                coverCaption: 'Maritime trade corridors remain the quiet backbone of modern geopolitical leverage.',
-                bodyHTML: `<p>Conventional international relations theory often casts mid-sized states as passive recipients of great-power order. In practice, the current decade has revealed the opposite: from Singapore to Riyadh, regional powers are exercising unprecedented agency by refusing to choose a single patron.</p>
-<p>This approach—commonly termed “hedging”—is neither neutrality nor cynicism. It is a rational risk-management strategy in an era where economic interdependence coexists awkwardly with security competition.</p>
-<h2>Beyond Binary Alliances</h2>
-<p>For Western analysts accustomed to the clear ideological geometry of the Cold War, this fluidity can appear exasperating. Yet understanding why states diversify their security, technology, and trade partnerships is essential for crafting durable foreign policy.</p>`
-            },
-            {
-                id: 'art-3',
-                title: 'Why Print Magazines Still Outlive the Algorithmic Feed',
-                standfirst: 'In an attention economy engineered for frictionless scrolling, the finite, curated pacing of a broadsheet or quarterly review feels quietly radical.',
-                category: 'Culture',
-                author: 'Clara Beaumont',
-                date: '2026-12-08',
-                readTime: '4 min read',
-                tags: ['Media', 'Design', 'Publishing'],
-                featured: false,
-                coverImage: 'https://placehold.co/800x530/7A1F1F/FCFBF9?text=PRINT+%26+CULTURE',
-                coverCaption: 'Typography and whitespace invite a slower, more reflective mode of reading.',
-                bodyHTML: `<p>There is a distinct psychological relief in reaching the final page of an essay. Unlike an infinite feed designed to suspend closure, a newspaper or magazine announces its boundaries. It tells the reader: this is what mattered this week, ordered with editorial judgement.</p>
-<p>That sense of proportion is precisely what digital commentary is struggling to recover. When every headline screams at the same visual volume, readers lose the ability to distinguish between a fleeting tremor and a tectonic shift.</p>
-<blockquote>“Design is not decoration; in journalism, typography is an argument about what deserves your calmest attention.”</blockquote>
-<p>The revival of independent newsletters and minimalist essay blogs suggests a quiet hunger for rooms with better lighting and fewer distractions.</p>`
-            },
-            {
-                id: 'art-4',
-                title: 'On the Art of Writing the Thousand-Word Mini-Essay',
-                standfirst: 'Academic prose often mistakes length for rigour. Tightening an argument to a single crisp sitting sharpens both thought and persuasion.',
-                category: 'Essays',
-                author: 'Dr. Julian Mercer',
-                date: '2026-12-04',
-                readTime: '5 min read',
-                tags: ['Academia', 'Writing', 'Methodology'],
-                featured: false,
-                coverImage: 'https://placehold.co/800x530/2E3B32/FCFBF9?text=THE+MINI+ESSAY',
-                coverCaption: 'Notebook margins and draft revisions: the quiet machinery of clear thinking.',
-                bodyHTML: `<p>Universities excel at rewarding exhaustiveness. A monograph or peer-reviewed paper is expected to anticipate every footnote objection before it makes a single memorable claim. That discipline has its place, yet it can quietly dull a writer’s instinct for clarity.</p>
-<p>The classic newspaper essay—roughly eight hundred to twelve hundred words—imposes a healthier constraint. You have space for one central thesis, two pieces of compelling evidence, and a conclusion that leaves the reader seeing a familiar subject at a slight angle.</p>
-<h2>Drafting for Discovery</h2>
-<p>Treat a blog not as a monument to finished certainty, but as a working notebook published in daylight. The act of formatting a headline and writing a two-sentence standfirst immediately exposes whether you truly possess an argument or merely a topic.</p>`
-            }
-        ];
-
-        /* =====================================================================
-           STATE MANAGEMENT
-           ===================================================================== */
-        const STORAGE_KEY_ARTICLES = 'thedispatch_articles_v1';
-        const STORAGE_KEY_SETTINGS = 'thedispatch_settings_v1';
-
-        let articles = [];
-        let settings = { ...DEFAULT_SETTINGS };
-        let currentFilter = 'All';
-        let activeArticleId = null;
-        let editingArticleId = null;
-        let editorCoverDataUrl = '';
-        let isSourceMode = false;
-        let isPreviewMode = false;
-
-        function initApp() {
-            // Set formatted London date in header
-            const now = new Date();
-            const dateOpts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-            document.getElementById('current-date').textContent = now.toLocaleDateString('en-GB', dateOpts);
-
-            // Check if this HTML file has baked-in data (from GitHub Pages export)
-            let bakedData = null;
-            try {
-                const bakedEl = document.getElementById('baked-data-script');
-                if (bakedEl && bakedEl.textContent.trim() !== 'null' && bakedEl.textContent.trim() !== '') {
-                    bakedData = JSON.parse(bakedEl.textContent);
-                }
-            } catch (e) {
-                console.warn('Could not parse baked data', e);
-            }
-
-            // Load Settings
-            const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
-            if (savedSettings) {
-                settings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
-            } else if (bakedData && bakedData.settings) {
-                settings = { ...DEFAULT_SETTINGS, ...bakedData.settings };
-            }
-            applySettingsToUI();
-
-            // Load Articles
-            const savedArticles = localStorage.getItem(STORAGE_KEY_ARTICLES);
-            if (savedArticles) {
-                try {
-                    articles = JSON.parse(savedArticles);
-                } catch {
-                    articles = [...STARTER_ARTICLES];
-                }
-            } else if (bakedData && Array.isArray(bakedData.articles) && bakedData.articles.length > 0) {
-                articles = bakedData.articles;
-            } else {
-                articles = [...STARTER_ARTICLES];
-                persistArticles();
-            }
-
-            renderNavigation();
-            renderFrontPage();
-            setupEditorListeners();
-        }
-
-        function persistArticles() {
-            try {
-                localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
-            } catch (e) {
-                showToast('Storage almost full! Try compressing or removing large images.', 'error');
-            }
-        }
-
-        function applySettingsToUI() {
-            document.getElementById('masthead-title').textContent = settings.pubName;
-            document.getElementById('footer-pub-name').textContent = settings.pubName;
-            document.getElementById('masthead-tagline').textContent = settings.tagline;
-            document.title = `${settings.pubName} — Academic Essays & World Commentary`;
-        }
-
-        /* =====================================================================
-           NAVIGATION & VIEW SWITCHING
-           ===================================================================== */
-        function renderNavigation() {
-            const nav = document.getElementById('section-nav');
-            nav.innerHTML = SECTIONS.map(sec => {
-                const isActive = currentFilter === sec;
-                return `<button onclick="setSectionFilter('${sec}')" class="whitespace-nowrap py-2 border-b-2 transition-colors ${isActive ? 'border-crimson text-ink' : 'border-transparent text-muted hover:text-ink'}">${sec}</button>`;
-            }).join('');
-        }
-
-        function setSectionFilter(section) {
-            currentFilter = section;
-            renderNavigation();
-            showFrontPage();
-        }
-
-        function showView(viewId) {
-            ['view-frontpage', 'view-reader', 'view-editor'].forEach(id => {
-                document.getElementById(id).classList.toggle('hidden', id !== viewId);
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function showFrontPage() {
-            activeArticleId = null;
-            renderFrontPage();
-            showView('view-frontpage');
-        }
-
-        /* =====================================================================
-           FRONT PAGE BROADSHEET RENDERING
-           ===================================================================== */
-        function formatDisplayDate(isoDate) {
-            if (!isoDate) return '';
-            const d = new Date(isoDate + 'T00:00:00');
-            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        }
-
-        function renderFrontPage() {
-            // Sort newest first, with featured prioritized when viewing All
-            const filtered = currentFilter === 'All'
-                ? [...articles]
-                : articles.filter(a => a.category === currentFilter);
-
-            const filterBanner = document.getElementById('filter-banner');
-            const aboveFold = document.getElementById('above-fold-grid');
-            const belowFoldSection = document.getElementById('below-fold-section');
-            const belowFoldGrid = document.getElementById('below-fold-grid');
-            const emptyState = document.getElementById('empty-state');
-
-            if (currentFilter !== 'All') {
-                filterBanner.classList.remove('hidden');
-                document.getElementById('filter-heading').textContent = currentFilter;
-            } else {
-                filterBanner.classList.add('hidden');
-            }
-
-            if (filtered.length === 0) {
-                aboveFold.classList.add('hidden');
-                belowFoldSection.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            aboveFold.classList.remove('hidden');
-            belowFoldSection.classList.remove('hidden');
-            emptyState.classList.add('hidden');
-
-            // Sort: featured first, then newest date
-            filtered.sort((a, b) => {
-                if (a.featured && !b.featured) return -1;
-                if (!a.featured && b.featured) return 1;
-                return (b.date || '').localeCompare(a.date || '');
-            });
-
-            const lead = filtered[0];
-            const secondary = filtered.slice(1, 4);
-            const rest = filtered.slice(1);
-
-            // Render Above the Fold (Asymmetric 8/4 Split)
-            const leadHTML = `
-                <article class="${secondary.length > 0 ? 'lg:col-span-8 lg:pr-8 lg:border-r lg:border-rule' : 'lg:col-span-12'} cursor-pointer group" onclick="openReader('${lead.id}')">
-                    <div class="mb-3 flex items-center gap-3">
-                        <span class="kicker">${lead.category}</span>
-                        <span class="text-[11px] uppercase tracking-wider text-muted">${formatDisplayDate(lead.date)} • ${lead.readTime}</span>
-                    </div>
-                    <h2 class="font-editorial text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight mb-4 headline-link">
-                        ${escapeHTML(lead.title)}
-                    </h2>
-                    ${lead.coverImage ? `
-                        <div class="mb-4 overflow-hidden border border-rule bg-gray-100">
-                            <img src="${lead.coverImage}" alt="${escapeHTML(lead.title)}" class="w-full h-[260px] sm:h-[400px] object-cover group-hover:scale-[1.01] transition-transform duration-500">
-                        </div>
-                    ` : ''}
-                    <p class="font-editorial text-lg sm:text-xl text-muted leading-snug mb-3">
-                        ${escapeHTML(lead.standfirst)}
-                    </p>
-                    <div class="text-xs font-bold uppercase tracking-wider text-ink">By ${escapeHTML(lead.author)}</div>
-                </article>
-            `;
-
-            const secondaryHTML = secondary.length > 0 ? `
-                <div class="lg:col-span-4 flex flex-col divide-y divide-rule">
-                    <div class="pb-2 mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-navy border-b border-ink">Latest Dispatches</div>
-                    ${secondary.map(art => `
-                        <article class="py-5 cursor-pointer group" onclick="openReader('${art.id}')">
-                            <div class="kicker kicker-navy mb-1.5">${art.category}</div>
-                            <h3 class="font-editorial text-2xl font-bold leading-snug mb-2 headline-link">
-                                ${escapeHTML(art.title)}
-                            </h3>
-                            <p class="text-sm text-muted leading-relaxed mb-2.5 line-clamp-3">
-                                ${escapeHTML(art.standfirst)}
-                            </p>
-                            <div class="text-[11px] uppercase tracking-wider text-muted">
-                                <span class="font-semibold text-ink">${escapeHTML(art.author)}</span> • ${formatDisplayDate(art.date)}
-                            </div>
-                        </article>
-                    `).join('')}
-                </div>
-            ` : '';
-
-            aboveFold.innerHTML = leadHTML + secondaryHTML;
-
-            // Render Below the Fold (3-column grid)
-            document.getElementById('article-count-label').textContent = `${filtered.length} Published Article${filtered.length === 1 ? '' : 's'}`;
-            
-            if (rest.length === 0) {
-                belowFoldSection.classList.add('hidden');
-            } else {
-                belowFoldSection.classList.remove('hidden');
-                belowFoldGrid.innerHTML = rest.map(art => `
-                    <article class="cursor-pointer group flex flex-col border-t border-rule pt-4" onclick="openReader('${art.id}')">
-                        ${art.coverImage ? `
-                            <div class="mb-3 overflow-hidden border border-rule bg-gray-100 aspect-[16/10]">
-                                <img src="${art.coverImage}" alt="${escapeHTML(art.title)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500">
-                            </div>
-                        ` : ''}
-                        <div class="kicker mb-1.5">${art.category}</div>
-                        <h3 class="font-editorial text-2xl font-bold leading-tight mb-2 headline-link">
-                            ${escapeHTML(art.title)}
-                        </h3>
-                        <p class="text-sm text-muted leading-relaxed mb-4 flex-grow">
-                            ${escapeHTML(art.standfirst)}
-                        </p>
-                        <div class="text-[11px] uppercase tracking-wider text-muted pt-2 border-t border-rule flex justify-between">
-                            <span class="font-semibold text-ink">${escapeHTML(art.author)}</span>
-                            <span>${formatDisplayDate(art.date)} • ${art.readTime}</span>
-                        </div>
-                    </article>
-                `).join('');
-            }
-        }
-
-        /* =====================================================================
-           ARTICLE READER VIEW
-           ===================================================================== */
-        function openReader(id) {
-            const art = articles.find(a => a.id === id);
-            if (!art) return;
-            activeArticleId = id;
-
-            document.getElementById('reader-kicker').textContent = art.category;
-            document.getElementById('reader-title').textContent = art.title;
-            document.getElementById('reader-standfirst').textContent = art.standfirst;
-            document.getElementById('reader-author').textContent = `By ${art.author}`;
-            document.getElementById('reader-date').textContent = formatDisplayDate(art.date);
-            document.getElementById('reader-readtime').textContent = art.readTime;
-
-            const fig = document.getElementById('reader-figure');
-            if (art.coverImage) {
-                fig.classList.remove('hidden');
-                document.getElementById('reader-cover-img').src = art.coverImage;
-                document.getElementById('reader-cover-caption').textContent = art.coverCaption || '';
-            } else {
-                fig.classList.add('hidden');
-            }
-
-            document.getElementById('reader-body').innerHTML = art.bodyHTML;
-
-            const tagsWrap = document.getElementById('reader-tags-wrap');
-            const tagsEl = document.getElementById('reader-tags');
-            if (art.tags && art.tags.length > 0) {
-                tagsWrap.classList.remove('hidden');
-                tagsEl.innerHTML = art.tags.map(t => `<span class="px-2.5 py-1 border border-rule text-[11px] uppercase tracking-wider font-medium">${escapeHTML(t)}</span>`).join('');
-            } else {
-                tagsWrap.classList.add('hidden');
-            }
-
-            document.getElementById('reader-edit-btn').onclick = () => openEditor(art.id);
-            document.getElementById('reader-delete-btn').onclick = () => promptDeleteArticle(art.id);
-            document.getElementById('reader-export-btn').onclick = () => exportStandaloneArticle(art.id);
-
-            showView('view-reader');
-        }
-
-        /* =====================================================================
-           BUILT-IN HTML ARTICLE EDITOR & IMAGE COMPRESSION
-           ===================================================================== */
-        function setupEditorListeners() {
-            const visual = document.getElementById('editor-visual');
-            const source = document.getElementById('editor-source');
-
-            visual.addEventListener('input', updateEditorStats);
-            source.addEventListener('input', updateEditorStats);
-
-            // Cover image drag & drop
-            const dropzone = document.getElementById('cover-dropzone');
-            const fileInput = document.getElementById('cover-file-input');
-
-            dropzone.addEventListener('click', () => fileInput.click());
-            fileInput.addEventListener('change', (e) => {
-                if (e.target.files && e.target.files[0]) {
-                    compressAndSetCoverImage(e.target.files[0]);
-                }
-            });
-
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                dropzone.classList.add('bg-gray-100', 'border-navy');
-            });
-            dropzone.addEventListener('dragleave', () => {
-                dropzone.classList.remove('bg-gray-100', 'border-navy');
-            });
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropzone.classList.remove('bg-gray-100', 'border-navy');
-                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                    compressAndSetCoverImage(e.dataTransfer.files[0]);
-                }
-            });
-        }
-
-        function compressImageFile(file, maxWidth = 1200, quality = 0.78) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function compressAndSetCoverImage(file) {
-            try {
-                showToast('Optimising image for browser storage...');
-                const dataUrl = await compressImageFile(file, 1200, 0.78);
-                editorCoverDataUrl = dataUrl;
-                document.getElementById('cover-preview-img').src = dataUrl;
-                document.getElementById('cover-preview-wrap').classList.remove('hidden');
-                showToast('Cover photograph attached.');
-            } catch (err) {
-                showToast('Could not process image file.', 'error');
-            }
-        }
-
-        function clearCoverImage() {
-            editorCoverDataUrl = '';
-            document.getElementById('cover-preview-wrap').classList.add('hidden');
-            document.getElementById('cover-preview-img').src = '';
-            document.getElementById('cover-file-input').value = '';
-        }
-
-        async function handleInlineImageUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            try {
-                showToast('Embedding compressed image...');
-                const dataUrl = await compressImageFile(file, 1000, 0.75);
-                const imgHTML = `<img src="${dataUrl}" alt="Article illustration"><p><em>Caption: </em></p>`;
-                if (isSourceMode) {
-                    const source = document.getElementById('editor-source');
-                    const pos = source.selectionStart;
-                    source.value = source.value.slice(0, pos) + '\n' + imgHTML + '\n' + source.value.slice(pos);
-                } else {
-                    const visual = document.getElementById('editor-visual');
-                    visual.focus();
-                    document.execCommand('insertHTML', false, imgHTML);
-                }
-                event.target.value = '';
-                updateEditorStats();
-                showToast('Image inserted into article.');
-            } catch (err) {
-                showToast('Failed to insert image.', 'error');
-            }
-        }
-
-        function openEditor(id) {
-            editingArticleId = id;
-            isSourceMode = false;
-            isPreviewMode = false;
-            document.getElementById('editor-workspace').classList.remove('hidden');
-            document.getElementById('editor-live-preview').classList.add('hidden');
-            document.getElementById('editor-preview-btn').textContent = 'Preview';
-            document.getElementById('editor-visual').classList.remove('hidden');
-            document.getElementById('editor-source').classList.add('hidden');
-            document.getElementById('toggle-source-btn').textContent = '</> HTML Source';
-
-            if (id) {
-                const art = articles.find(a => a.id === id);
-                if (!art) return;
-                document.getElementById('editor-mode-label').textContent = 'Editing Dispatch';
-                document.getElementById('ed-title').value = art.title;
-                document.getElementById('ed-standfirst').value = art.standfirst;
-                document.getElementById('ed-category').value = art.category;
-                document.getElementById('ed-author').value = art.author;
-                document.getElementById('ed-date').value = art.date;
-                document.getElementById('ed-tags').value = (art.tags || []).join(', ');
-                document.getElementById('ed-featured').checked = !!art.featured;
-                document.getElementById('ed-cover-caption').value = art.coverCaption || '';
-                document.getElementById('editor-visual').innerHTML = art.bodyHTML;
-                document.getElementById('editor-source').value = art.bodyHTML;
-                if (art.coverImage) {
-                    editorCoverDataUrl = art.coverImage;
-                    document.getElementById('cover-preview-img').src = art.coverImage;
-                    document.getElementById('cover-preview-wrap').classList.remove('hidden');
-                } else {
-                    clearCoverImage();
-                }
-            } else {
-                document.getElementById('editor-mode-label').textContent = 'New Dispatch';
-                document.getElementById('ed-title').value = '';
-                document.getElementById('ed-standfirst').value = '';
-                document.getElementById('ed-category').value = 'Essays';
-                document.getElementById('ed-author').value = settings.defaultAuthor;
-                document.getElementById('ed-date').value = new Date().toISOString().split('T')[0];
-                document.getElementById('ed-tags').value = '';
-                document.getElementById('ed-featured').checked = false;
-                document.getElementById('ed-cover-caption').value = '';
-                document.getElementById('editor-visual').innerHTML = '<p></p>';
-                document.getElementById('editor-source').value = '<p></p>';
-                clearCoverImage();
-            }
-
-            updateEditorStats();
-            showView('view-editor');
-        }
-
-        function cancelEditor() {
-            if (editingArticleId) {
-                openReader(editingArticleId);
-            } else {
-                showFrontPage();
-            }
-        }
-
-        function execFormat(cmd) {
-            if (isSourceMode) return;
-            document.getElementById('editor-visual').focus();
-            document.execCommand(cmd, false, null);
-        }
-
-        function execBlock(tag) {
-            if (isSourceMode) return;
-            document.getElementById('editor-visual').focus();
-            document.execCommand('formatBlock', false, tag);
-        }
-
-        function insertLinkPrompt() {
-            if (isSourceMode) return;
-            const url = prompt('Enter the destination URL (https://...):', 'https://');
-            if (url) {
-                document.getElementById('editor-visual').focus();
-                document.execCommand('createLink', false, url);
-            }
-        }
-
-        function toggleHTMLSourceMode() {
-            const visual = document.getElementById('editor-visual');
-            const source = document.getElementById('editor-source');
-            const btn = document.getElementById('toggle-source-btn');
-
-            if (!isSourceMode) {
-                source.value = visual.innerHTML.trim();
-                visual.classList.add('hidden');
-                source.classList.remove('hidden');
-                btn.textContent = 'Visual Editor';
-                isSourceMode = true;
-            } else {
-                visual.innerHTML = source.value;
-                source.classList.add('hidden');
-                visual.classList.remove('hidden');
-                btn.textContent = '</> HTML Source';
-                isSourceMode = false;
-            }
-            updateEditorStats();
-        }
-
-        function getEditorBodyHTML() {
-            return isSourceMode
-                ? document.getElementById('editor-source').value
-                : document.getElementById('editor-visual').innerHTML;
-        }
-
-        function updateEditorStats() {
-            const html = getEditorBodyHTML();
-            const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-            const words = text ? text.split(' ').length : 0;
-            const mins = Math.max(1, Math.ceil(words / 220));
-            document.getElementById('editor-wordcount').textContent = `${words} word${words === 1 ? '' : 's'}`;
-            document.getElementById('ed-readtime').value = `${mins} min read`;
-        }
-
-        function toggleEditorPreview() {
-            const workspace = document.getElementById('editor-workspace');
-            const preview = document.getElementById('editor-live-preview');
-            const btn = document.getElementById('editor-preview-btn');
-
-            isPreviewMode = !isPreviewMode;
-            if (isPreviewMode) {
-                document.getElementById('prev-kicker').textContent = document.getElementById('ed-category').value;
-                document.getElementById('prev-title').textContent = document.getElementById('ed-title').value || 'Untitled Essay';
-                document.getElementById('prev-standfirst').textContent = document.getElementById('ed-standfirst').value;
-                document.getElementById('prev-author').textContent = 'By ' + (document.getElementById('ed-author').value || settings.defaultAuthor);
-                document.getElementById('prev-date').textContent = formatDisplayDate(document.getElementById('ed-date').value);
-                document.getElementById('prev-readtime').textContent = document.getElementById('ed-readtime').value;
-                document.getElementById('prev-body').innerHTML = getEditorBodyHTML();
-
-                const fig = document.getElementById('prev-figure');
-                if (editorCoverDataUrl) {
-                    fig.classList.remove('hidden');
-                    document.getElementById('prev-cover').src = editorCoverDataUrl;
-                    document.getElementById('prev-caption').textContent = document.getElementById('ed-cover-caption').value;
-                } else {
-                    fig.classList.add('hidden');
-                }
-
-                workspace.classList.add('hidden');
-                preview.classList.remove('hidden');
-                btn.textContent = 'Back to Editing';
-            } else {
-                preview.classList.add('hidden');
-                workspace.classList.remove('hidden');
-                btn.textContent = 'Preview';
-            }
-        }
-
-        function saveArticle() {
-            const title = document.getElementById('ed-title').value.trim();
-            if (!title) {
-                showToast('Please enter a headline before publishing.', 'error');
-                return;
-            }
-
-            const isFeatured = document.getElementById('ed-featured').checked;
-            if (isFeatured) {
-                articles.forEach(a => a.featured = false);
-            }
-
-            const tagsRaw = document.getElementById('ed-tags').value;
-            const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
-
-            const payload = {
-                id: editingArticleId || 'art-' + Date.now(),
-                title,
-                standfirst: document.getElementById('ed-standfirst').value.trim(),
-                category: document.getElementById('ed-category').value,
-                author: document.getElementById('ed-author').value.trim() || settings.defaultAuthor,
-                date: document.getElementById('ed-date').value || new Date().toISOString().split('T')[0],
-                readTime: document.getElementById('ed-readtime').value || '1 min read',
-                tags,
-                featured: isFeatured,
-                coverImage: editorCoverDataUrl,
-                coverCaption: document.getElementById('ed-cover-caption').value.trim(),
-                bodyHTML: getEditorBodyHTML()
-            };
-
-            if (editingArticleId) {
-                const idx = articles.findIndex(a => a.id === editingArticleId);
-                if (idx !== -1) articles[idx] = payload;
-                showToast('Article updated successfully.');
-            } else {
-                articles.unshift(payload);
-                showToast('New dispatch published to the Front Page.');
-            }
-
-            persistArticles();
-            openReader(payload.id);
-        }
-
-        function promptDeleteArticle(id) {
-            showConfirmModal(
-                'Delete Article?',
-                'This will permanently remove this dispatch from your local browser archive.',
-                () => {
-                    articles = articles.filter(a => a.id !== id);
-                    persistArticles();
-                    showToast('Article deleted.');
-                    showFrontPage();
-                }
-            );
-        }
-
-        /* =====================================================================
-           SETTINGS & GITHUB PAGES EXPORT
-           ===================================================================== */
-        function openSettingsModal() {
-            document.getElementById('setting-pub-name').value = settings.pubName;
-            document.getElementById('setting-pub-tagline').value = settings.tagline;
-            document.getElementById('setting-pub-author').value = settings.defaultAuthor;
-            document.getElementById('settings-modal').classList.remove('hidden');
-            document.getElementById('settings-modal').classList.add('flex');
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-            document.getElementById('settings-modal').classList.remove('flex');
-        }
-
-        function savePublicationSettings() {
-            settings.pubName = document.getElementById('setting-pub-name').value.trim() || DEFAULT_SETTINGS.pubName;
-            settings.tagline = document.getElementById('setting-pub-tagline').value.trim() || DEFAULT_SETTINGS.tagline;
-            settings.defaultAuthor = document.getElementById('setting-pub-author').value.trim() || DEFAULT_SETTINGS.defaultAuthor;
-            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-            applySettingsToUI();
-            showToast('Masthead settings saved.');
-        }
-
-        function exportFullSiteHTML() {
-            // Clone the current HTML document and bake current articles & settings inside
-            const clone = document.documentElement.cloneNode(true);
-            const bakedScript = clone.querySelector('#baked-data-script');
-            if (bakedScript) {
-                bakedScript.textContent = JSON.stringify({ settings, articles });
-            }
-            const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-            triggerDownload('index.html', htmlContent, 'text/html');
-            showToast('Downloaded index.html ready for GitHub Pages.');
-        }
-
-        function exportStandaloneArticle(id) {
-            const art = articles.find(a => a.id === id);
-            if (!art) return;
-            const slug = art.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'article';
-            const standaloneHTML = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHTML(art.title)} — ${escapeHTML(settings.pubName)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
-<style>
-body{background:#FCFBF9;color:#121212;font-family:'Newsreader',Georgia,serif;margin:0;padding:40px 20px;line-height:1.75}
-.wrap{max-width:680px;margin:0 auto}
-.pub{font-weight:700;font-size:1.5rem;border-bottom:2px solid #121212;padding-bottom:10px;margin-bottom:40px;text-align:center}
-.kicker{font-family:'Inter',sans-serif;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#C70000;margin-bottom:12px}
-h1{font-size:2.6rem;line-height:1.1;margin:0 0 16px}
-.stand{font-size:1.3rem;color:#555;margin:0 0 20px;line-height:1.35}
-.meta{font-family:'Inter',sans-serif;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;border-top:1px solid #DCDCDC;border-bottom:1px solid #DCDCDC;padding:10px 0;margin-bottom:28px;color:#555}
-img{width:100%;height:auto;border:1px solid #DCDCDC;margin-bottom:8px}
-figcaption{font-family:'Inter',sans-serif;font-size:0.75rem;color:#666;font-style:italic;margin-bottom:28px}
-blockquote{border-left:3px solid #C70000;padding-left:18px;margin:28px 0;font-style:italic;font-size:1.3rem}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Publication Name</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #fcfbf9;
+      color: #121212;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.65;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Masthead */
+    .masthead {
+      border-top: 4px solid #121212;
+      border-bottom: 1px solid #121212;
+      padding: 1.5rem 0 0.75rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    .masthead h1 {
+      font-size: clamp(2.2rem, 5vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .masthead .tagline {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.8rem;
+      color: #555;
+      margin-top: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    nav {
+      margin-top: 1.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #d4d2cd;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: center;
+      gap: 1.75rem;
+    }
+
+    /* Metadata & Kicker */
+    .meta {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #555;
+      margin-bottom: 0.5rem;
+    }
+
+    .kicker {
+      color: #052962;
+      font-weight: 700;
+    }
+
+    /* Lead Story */
+    .lead {
+      margin-bottom: 2.5rem;
+    }
+
+    .lead h2 {
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .standfirst {
+      font-size: 1.15rem;
+      color: #333;
+      max-width: 720px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Images */
+    figure {
+      margin: 1.5rem 0;
+    }
+
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background-color: #efede8;
+    }
+
+    figcaption {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      color: #666;
+      margin-top: 0.4rem;
+    }
+
+    /* Full Article Text */
+    .article-text {
+      max-width: 680px;
+      font-size: 1.1rem;
+      line-height: 1.75;
+    }
+
+    .article-text p {
+      margin-bottom: 1.2rem;
+    }
+
+    .article-text h3 {
+      font-size: 1.35rem;
+      margin: 1.75rem 0 0.6rem;
+    }
+
+    .article-text blockquote {
+      border-left: 3px solid #121212;
+      padding-left: 1rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      color: #333;
+    }
+
+    /* Divider & Essay Grid */
+    .divider {
+      border: 0;
+      border-top: 1px solid #121212;
+      margin: 3rem 0 2rem;
+    }
+
+    .section-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      border-top: 1px solid #d4d2cd;
+      padding-top: 0.75rem;
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    /* About & Footer */
+    .about {
+      max-width: 640px;
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1rem;
+      border-top: 1px solid #d4d2cd;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      color: #666;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-<div class="pub">${escapeHTML(settings.pubName)}</div>
-<div class="kicker">${escapeHTML(art.category)}</div>
-<h1>${escapeHTML(art.title)}</h1>
-<p class="stand">${escapeHTML(art.standfirst)}</p>
-<div class="meta">By <strong>${escapeHTML(art.author)}</strong> &nbsp;|&nbsp; ${formatDisplayDate(art.date)} &nbsp;|&nbsp; ${art.readTime}</div>
-${art.coverImage ? `<figure><img src="${art.coverImage}" alt=""><figcaption>${escapeHTML(art.coverCaption || '')}</figcaption></figure>` : ''}
-<div>${art.bodyHTML}</div>
-</div>
-</body></html>`;
-            triggerDownload(`${slug}.html`, standaloneHTML, 'text/html');
-            showToast(`Exported ${slug}.html`);
-        }
 
-        function exportJSONBackup() {
-            triggerDownload('the-dispatch-backup.json', JSON.stringify({ settings, articles }, null, 2), 'application/json');
-            showToast('JSON backup downloaded.');
-        }
+  <header class="masthead">
+    <h1><a href="index.html">Your Title Here</a></h1>
+    <p class="tagline">Essays, Academic Commentary &amp; Notes on the World</p>
+    <nav>
+      <a href="#lead">Front Page</a>
+      <a href="#essays">Essays</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
 
-        function importJSONBackup(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (Array.isArray(data.articles)) {
-                        articles = data.articles;
-                        persistArticles();
-                    }
-                    if (data.settings) {
-                        settings = { ...DEFAULT_SETTINGS, ...data.settings };
-                        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-                        applySettingsToUI();
-                    }
-                    closeSettingsModal();
-                    showFrontPage();
-                    showToast('Backup restored successfully.');
-                } catch {
-                    showToast('Invalid JSON backup file.', 'error');
-                }
-            };
-            reader.readAsText(file);
-        }
+  <main>
 
-        function promptResetDemoData() {
-            showConfirmModal(
-                'Reset to Starter Articles?',
-                'This will replace your current local articles with the 4 default editorial essays.',
-                () => {
-                    articles = [...STARTER_ARTICLES];
-                    persistArticles();
-                    closeSettingsModal();
-                    showFrontPage();
-                    showToast('Reset to starter articles.');
-                }
-            );
-        }
+    <!-- LEAD ESSAY (Edit or replace this directly) -->
+    <article id="lead" class="lead">
+      <div class="meta">
+        <span class="kicker">Category</span> &middot; <time datetime="2026-12-18">18 Dec 2026</time>
+      </div>
+      <h2>Your Headline Goes Here</h2>
+      <p class="standfirst">A one- or two-sentence summary stating the core argument of your essay.</p>
 
-        /* =====================================================================
-           UTILITIES
-           ===================================================================== */
-        function triggerDownload(filename, content, mimeType) {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
+      <!-- Put your image file in an /images folder in your GitHub repo and change the src -->
+      <figure>
+        <img src="images/photo.jpg" alt="Describe the image">
+        <figcaption>Optional photo caption or credit.</figcaption>
+      </figure>
 
-        function escapeHTML(str) {
-            return String(str || '').replace(/[&<>"']/g, s => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[s]));
-        }
+      <div class="article-text">
+        <p>Start writing your first paragraph here.</p>
+        <p>Add as many paragraphs as you want. Everything stays in one clean, readable column.</p>
+        <blockquote>An optional pull-quote or citation.</blockquote>
+      </div>
+    </article>
 
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto px-4 py-3 text-xs font-bold uppercase tracking-wider border-2 border-ink ${type === 'error' ? 'bg-crimson text-white' : 'bg-ink text-paper'}`;
-            toast.textContent = msg;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
-        }
+    <hr class="divider">
 
-        let confirmCallback = null;
-        function showConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            confirmCallback = onConfirm;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+    <!-- MORE ESSAYS (Duplicate a .card block to add another) -->
+    <section id="essays">
+      <div class="section-label">More Essays</div>
+      <div class="grid">
 
-        document.getElementById('confirm-cancel').onclick = () => {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            document.getElementById('confirm-modal').classList.remove('flex');
-            confirmCallback = null;
-        };
+        <article class="card">
+          <div class="meta">
+            <span class="kicker">Economics</span> &middot; <time>Date</time>
+          </div>
+          <h3><a href="#">Second Essay Title</a></h3>
+          <p>Short opening line or summary.</p>
+        </article>
 
-        document.getElementById('confirm-ok').onclick = () => {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            document.getElementById('confirm-modal').classList.remove('flex');
-            if (confirmCallback) confirmCallback();
-            confirmCallback = null;
-        };
+        <article class="card">
+          <div class="meta">
+            <span class="kicker">Commentary</span> &middot; <time>Date</time>
+          </div>
+          <h3><a href="#">Third Essay Title</a></h3>
+          <p>Short opening line or summary.</p>
+        </article>
 
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ABOUT -->
+    <section id="about" class="about">
+      <div class="section-label">About</div>
+      <p>A brief note about you and what you write about.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Your Name</p>
+  </footer>
+
 </body>
 </html>
