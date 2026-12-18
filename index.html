@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Publication Name</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: #fcfbf9;
@@ -21,14 +17,9 @@
       padding: 2rem 1.5rem 4rem;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; }
 
     /* Masthead */
     .masthead {
@@ -48,7 +39,7 @@
 
     .masthead .tagline {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #555;
       margin-top: 0.5rem;
       text-transform: uppercase;
@@ -65,10 +56,28 @@
       letter-spacing: 0.06em;
       display: flex;
       justify-content: center;
-      gap: 1.75rem;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
     }
 
-    /* Metadata & Kicker */
+    .nav-btn {
+      background: none;
+      border: 1px solid #121212;
+      padding: 0.3rem 0.75rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #121212;
+    }
+
+    .nav-btn.primary {
+      background: #121212;
+      color: #fcfbf9;
+    }
+
+    /* Typography & Meta */
     .meta {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 0.75rem;
@@ -78,22 +87,28 @@
       margin-bottom: 0.5rem;
     }
 
-    .kicker {
-      color: #052962;
-      font-weight: 700;
+    .kicker { color: #052962; font-weight: 700; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      border: 1px dashed #c8c5be;
+      color: #555;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.9rem;
     }
 
-    /* Lead Story */
-    .lead {
-      margin-bottom: 2.5rem;
-    }
-
+    /* Lead & Grid */
+    .lead { margin-bottom: 2.5rem; }
     .lead h2 {
       font-size: clamp(1.9rem, 4vw, 2.7rem);
       line-height: 1.1;
       letter-spacing: -0.02em;
       margin-bottom: 0.75rem;
+      cursor: pointer;
     }
+    .lead h2:hover { text-decoration: underline; }
 
     .standfirst {
       font-size: 1.15rem;
@@ -102,18 +117,8 @@
       margin-bottom: 1.25rem;
     }
 
-    /* Images */
-    figure {
-      margin: 1.5rem 0;
-    }
-
-    figure img {
-      width: 100%;
-      height: auto;
-      display: block;
-      background-color: #efede8;
-    }
-
+    figure { margin: 1.25rem 0; }
+    figure img { width: 100%; height: auto; display: block; background: #efede8; }
     figcaption {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 0.75rem;
@@ -121,45 +126,7 @@
       margin-top: 0.4rem;
     }
 
-    /* Full Article Text */
-    .article-text {
-      max-width: 680px;
-      font-size: 1.1rem;
-      line-height: 1.75;
-    }
-
-    .article-text p {
-      margin-bottom: 1.2rem;
-    }
-
-    .article-text h3 {
-      font-size: 1.35rem;
-      margin: 1.75rem 0 0.6rem;
-    }
-
-    .article-text blockquote {
-      border-left: 3px solid #121212;
-      padding-left: 1rem;
-      margin: 1.5rem 0;
-      font-style: italic;
-      color: #333;
-    }
-
-    /* Divider & Essay Grid */
-    .divider {
-      border: 0;
-      border-top: 1px solid #121212;
-      margin: 3rem 0 2rem;
-    }
-
-    .section-label {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 1.25rem;
-    }
+    .divider { border: 0; border-top: 1px solid #121212; margin: 2.5rem 0 2rem; }
 
     .grid {
       display: grid;
@@ -176,18 +143,112 @@
       font-size: 1.35rem;
       line-height: 1.2;
       margin-bottom: 0.5rem;
+      cursor: pointer;
     }
+    .card h3:hover { text-decoration: underline; }
+    .card p { font-size: 0.95rem; color: #333; }
 
-    .card p {
-      font-size: 0.95rem;
+    /* Article Reader */
+    .article-view { max-width: 680px; margin: 0 auto; }
+    .article-view h2 { font-size: 2.4rem; line-height: 1.1; margin-bottom: 0.75rem; }
+    .article-body { font-size: 1.12rem; line-height: 1.75; margin-top: 1.5rem; }
+    .article-body p { margin-bottom: 1.2rem; }
+    .article-body h3 { font-size: 1.4rem; margin: 1.75rem 0 0.6rem; }
+    .article-body blockquote {
+      border-left: 3px solid #121212;
+      padding-left: 1rem;
+      margin: 1.5rem 0;
+      font-style: italic;
       color: #333;
     }
+    .article-body img { max-width: 100%; height: auto; display: block; margin: 1.25rem 0; }
 
-    /* About & Footer */
-    .about {
-      max-width: 640px;
-      font-size: 0.95rem;
-      color: #333;
+    .article-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Clean Editor */
+    .editor-panel {
+      max-width: 720px;
+      margin: 0 auto;
+      display: none;
+    }
+
+    .editor-panel.active { display: block; }
+
+    .field { margin-bottom: 1rem; }
+    .field label {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #555;
+      margin-bottom: 0.35rem;
+    }
+
+    .field input[type="text"],
+    .field input[type="date"],
+    .field textarea {
+      width: 100%;
+      border: 1px solid #c8c5be;
+      background: #fff;
+      padding: 0.65rem 0.75rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      color: #121212;
+    }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .toolbar {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      padding: 0.4rem;
+      border: 1px solid #c8c5be;
+      border-bottom: 0;
+      background: #f5f3ee;
+    }
+
+    .toolbar button {
+      background: #fff;
+      border: 1px solid #c8c5be;
+      padding: 0.25rem 0.55rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+    }
+
+    .editor-body {
+      min-height: 280px;
+      border: 1px solid #c8c5be;
+      background: #fff;
+      padding: 1rem;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      outline: none;
+    }
+
+    .editor-body img { max-width: 100%; height: auto; display: block; margin: 1rem 0; }
+    .editor-body blockquote {
+      border-left: 3px solid #121212;
+      padding-left: 1rem;
+      margin: 1rem 0;
+      font-style: italic;
+    }
+
+    .editor-footer {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      justify-content: flex-end;
     }
 
     footer {
@@ -199,82 +260,280 @@
       color: #666;
       text-align: center;
     }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
   <header class="masthead">
-    <h1><a href="index.html">Your Title Here</a></h1>
-    <p class="tagline">Essays, Academic Commentary &amp; Notes on the World</p>
+    <h1><a href="#" onclick="showHome(); return false;" id="site-title">Your Title Here</a></h1>
+    <p class="tagline" id="site-tagline">Academic Commentary &amp; Essays</p>
     <nav>
-      <a href="#lead">Front Page</a>
-      <a href="#essays">Essays</a>
-      <a href="#about">About</a>
+      <a href="#" onclick="showHome(); return false;">Front Page</a>
+      <button class="nav-btn primary" onclick="openEditor()">+ Write</button>
+      <button class="nav-btn" onclick="exportHTML()">Export HTML</button>
     </nav>
   </header>
 
   <main>
+    <!-- Front Page View -->
+    <section id="home-view"></section>
 
-    <!-- LEAD ESSAY (Edit or replace this directly) -->
-    <article id="lead" class="lead">
-      <div class="meta">
-        <span class="kicker">Category</span> &middot; <time datetime="2026-12-18">18 Dec 2026</time>
+    <!-- Single Article View -->
+    <section id="article-view" class="article-view hidden"></section>
+
+    <!-- Editor View -->
+    <section id="editor-view" class="editor-panel">
+      <div class="field">
+        <label for="ed-title">Headline</label>
+        <input type="text" id="ed-title" placeholder="Enter your headline">
       </div>
-      <h2>Your Headline Goes Here</h2>
-      <p class="standfirst">A one- or two-sentence summary stating the core argument of your essay.</p>
 
-      <!-- Put your image file in an /images folder in your GitHub repo and change the src -->
-      <figure>
-        <img src="images/photo.jpg" alt="Describe the image">
-        <figcaption>Optional photo caption or credit.</figcaption>
-      </figure>
-
-      <div class="article-text">
-        <p>Start writing your first paragraph here.</p>
-        <p>Add as many paragraphs as you want. Everything stays in one clean, readable column.</p>
-        <blockquote>An optional pull-quote or citation.</blockquote>
+      <div class="row">
+        <div class="field">
+          <label for="ed-category">Category</label>
+          <input type="text" id="ed-category" placeholder="e.g. Economics, Essay">
+        </div>
+        <div class="field">
+          <label for="ed-date">Date</label>
+          <input type="date" id="ed-date">
+        </div>
       </div>
-    </article>
 
-    <hr class="divider">
+      <div class="field">
+        <label for="ed-standfirst">Standfirst (Short Summary)</label>
+        <input type="text" id="ed-standfirst" placeholder="One or two sentences summarising your piece">
+      </div>
 
-    <!-- MORE ESSAYS (Duplicate a .card block to add another) -->
-    <section id="essays">
-      <div class="section-label">More Essays</div>
-      <div class="grid">
+      <div class="field">
+        <label for="ed-cover">Cover Image (optional file upload)</label>
+        <input type="file" id="ed-cover" accept="image/*">
+        <div id="ed-cover-preview"></div>
+      </div>
 
-        <article class="card">
-          <div class="meta">
-            <span class="kicker">Economics</span> &middot; <time>Date</time>
-          </div>
-          <h3><a href="#">Second Essay Title</a></h3>
-          <p>Short opening line or summary.</p>
-        </article>
+      <div class="field">
+        <label>Article Body</label>
+        <div class="toolbar">
+          <button type="button" onclick="fmt('bold')"><b>B</b></button>
+          <button type="button" onclick="fmt('italic')"><i>I</i></button>
+          <button type="button" onclick="fmt('formatBlock', 'h3')">H3</button>
+          <button type="button" onclick="fmt('formatBlock', 'blockquote')">Quote</button>
+          <button type="button" onclick="fmt('insertUnorderedList')">List</button>
+          <button type="button" onclick="document.getElementById('ed-inline-img').click()">+ Insert Image</button>
+          <input type="file" id="ed-inline-img" accept="image/*" class="hidden" onchange="insertInlineImage(this)">
+        </div>
+        <div id="ed-body" class="editor-body" contenteditable="true"></div>
+      </div>
 
-        <article class="card">
-          <div class="meta">
-            <span class="kicker">Commentary</span> &middot; <time>Date</time>
-          </div>
-          <h3><a href="#">Third Essay Title</a></h3>
-          <p>Short opening line or summary.</p>
-        </article>
-
+      <div class="editor-footer">
+        <button class="nav-btn" onclick="showHome()">Cancel</button>
+        <button class="nav-btn primary" onclick="saveArticle()">Publish</button>
       </div>
     </section>
-
-    <hr class="divider">
-
-    <!-- ABOUT -->
-    <section id="about" class="about">
-      <div class="section-label">About</div>
-      <p>A brief note about you and what you write about.</p>
-    </section>
-
   </main>
 
   <footer>
-    <p>&copy; 2026 Your Name</p>
+    <p>&copy; <span id="year">2026</span></p>
   </footer>
 
+  <!-- Stored posts live here when exported to GitHub Pages -->
+  <script id="baked-posts" type="application/json">[]</script>
+
+  <script>
+    const STORAGE_KEY = 'newspaper_blog_posts_v1';
+    let editingId = null;
+    let coverDataUrl = '';
+
+    function loadPosts() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      const baked = document.getElementById('baked-posts').textContent.trim();
+      try { return JSON.parse(baked || '[]'); } catch (e) { return []; }
+    }
+
+    let posts = loadPosts();
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function showHome() {
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('article-view').classList.add('hidden');
+      document.getElementById('editor-view').classList.remove('active');
+      renderHome();
+    }
+
+    function renderHome() {
+      const container = document.getElementById('home-view');
+      if (!posts.length) {
+        container.innerHTML = `<div class="empty-state">No articles yet. Click <strong>+ Write</strong> above to publish your first piece.</div>`;
+        return;
+      }
+
+      const [lead, ...rest] = posts;
+      let html = `
+        <article class="lead">
+          <div class="meta"><span class="kicker">${lead.category || 'Essay'}</span> &middot; <time>${formatDate(lead.date)}</time></div>
+          <h2 onclick="openArticle('${lead.id}')">${lead.title}</h2>
+          ${lead.standfirst ? `<p class="standfirst">${lead.standfirst}</p>` : ''}
+          ${lead.cover ? `<figure><img src="${lead.cover}" alt=""></figure>` : ''}
+        </article>
+      `;
+
+      if (rest.length) {
+        html += `<hr class="divider"><div class="grid">`;
+        rest.forEach(p => {
+          html += `
+            <article class="card">
+              <div class="meta"><span class="kicker">${p.category || 'Essay'}</span> &middot; <time>${formatDate(p.date)}</time></div>
+              <h3 onclick="openArticle('${p.id}')">${p.title}</h3>
+              ${p.standfirst ? `<p>${p.standfirst}</p>` : ''}
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function openArticle(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('editor-view').classList.remove('active');
+      const view = document.getElementById('article-view');
+      view.classList.remove('hidden');
+      view.innerHTML = `
+        <div class="article-actions">
+          <a href="#" onclick="showHome(); return false;">&larr; Front Page</a>
+          <div>
+            <button class="nav-btn" onclick="openEditor('${p.id}')">Edit</button>
+            <button class="nav-btn" onclick="deleteArticle('${p.id}')">Delete</button>
+          </div>
+        </div>
+        <div class="meta"><span class="kicker">${p.category || 'Essay'}</span> &middot; <time>${formatDate(p.date)}</time></div>
+        <h2>${p.title}</h2>
+        ${p.standfirst ? `<p class="standfirst">${p.standfirst}</p>` : ''}
+        ${p.cover ? `<figure><img src="${p.cover}" alt=""></figure>` : ''}
+        <div class="article-body">${p.body}</div>
+      `;
+      window.scrollTo(0, 0);
+    }
+
+    function openEditor(id = null) {
+      editingId = id;
+      coverDataUrl = '';
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('article-view').classList.add('hidden');
+      document.getElementById('editor-view').classList.add('active');
+      document.getElementById('ed-cover').value = '';
+      document.getElementById('ed-cover-preview').innerHTML = '';
+
+      if (id) {
+        const p = posts.find(x => x.id === id);
+        if (p) {
+          document.getElementById('ed-title').value = p.title;
+          document.getElementById('ed-category').value = p.category || '';
+          document.getElementById('ed-date').value = p.date || '';
+          document.getElementById('ed-standfirst').value = p.standfirst || '';
+          document.getElementById('ed-body').innerHTML = p.body || '';
+          coverDataUrl = p.cover || '';
+          if (coverDataUrl) {
+            document.getElementById('ed-cover-preview').innerHTML = `<img src="${coverDataUrl}" style="max-width:220px;margin-top:0.5rem;">`;
+          }
+        }
+      } else {
+        document.getElementById('ed-title').value = '';
+        document.getElementById('ed-category').value = '';
+        document.getElementById('ed-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('ed-standfirst').value = '';
+        document.getElementById('ed-body').innerHTML = '';
+      }
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById('ed-cover').addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        coverDataUrl = e.target.result;
+        document.getElementById('ed-cover-preview').innerHTML = `<img src="${coverDataUrl}" style="max-width:220px;margin-top:0.5rem;">`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function insertInlineImage(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('ed-body').focus();
+        document.execCommand('insertImage', false, e.target.result);
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function fmt(cmd, val = null) {
+      document.getElementById('ed-body').focus();
+      document.execCommand(cmd, false, val);
+    }
+
+    function saveArticle() {
+      const title = document.getElementById('ed-title').value.trim();
+      if (!title) { alert('Add a headline first.'); return; }
+
+      const post = {
+        id: editingId || String(Date.now()),
+        title,
+        category: document.getElementById('ed-category').value.trim(),
+        date: document.getElementById('ed-date').value,
+        standfirst: document.getElementById('ed-standfirst').value.trim(),
+        cover: coverDataUrl,
+        body: document.getElementById('ed-body').innerHTML
+      };
+
+      if (editingId) {
+        posts = posts.map(p => p.id === editingId ? post : p);
+      } else {
+        posts.unshift(post);
+      }
+      persist();
+      showHome();
+    }
+
+    function deleteArticle(id) {
+      if (!confirm('Delete this article?')) return;
+      posts = posts.filter(p => p.id !== id);
+      persist();
+      showHome();
+    }
+
+    function exportHTML() {
+      const doc = document.documentElement.cloneNode(true);
+      const baked = doc.querySelector('#baked-posts');
+      if (baked) baked.textContent = JSON.stringify(posts);
+      const blob = new Blob(['<!DOCTYPE html>\n' + doc.outerHTML], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    showHome();
+  </script>
 </body>
 </html>
