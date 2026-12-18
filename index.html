@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Publication Name</title>
@@ -267,8 +266,8 @@
 <body>
 
   <header class="masthead">
-    <h1><a href="#" onclick="showHome(); return false;" id="site-title">Your Title Here</a></h1>
-    <p class="tagline" id="site-tagline">Academic Commentary &amp; Essays</p>
+    <h1><a href="#" onclick="showHome(); return false;" id="site-title">Ahah Shush</a></h1>
+    <p class="tagline" id="site-tagline">Doing learning things  I might make some good points.</p>
     <nav>
       <a href="#" onclick="showHome(); return false;">Front Page</a>
       <button class="nav-btn primary" onclick="openEditor()">+ Write</button>
@@ -278,7 +277,14 @@
 
   <main>
     <!-- Front Page View -->
-    <section id="home-view"></section>
+    <section id="home-view">
+        <article class="lead">
+          <div class="meta"><span class="kicker">Essay</span> · <time>18 Dec 2026</time></div>
+          <h2 onclick="openArticle('1797607730820')">Why should the monarchy exist?</h2>
+          <p class="standfirst">The British royal family have been maintaining their economic privileges, and heightened position in society since 927. Is it time for Britain to move on and no longer endorse and legitimate nepotism in society?</p>
+          
+        </article>
+      </section>
 
     <!-- Single Article View -->
     <section id="article-view" class="article-view hidden"></section>
@@ -334,11 +340,11 @@
   </main>
 
   <footer>
-    <p>&copy; <span id="year">2026</span></p>
+    <p>© <span id="year">2026</span></p>
   </footer>
 
   <!-- Stored posts live here when exported to GitHub Pages -->
-  <script id="baked-posts" type="application/json">[]</script>
+  <script id="baked-posts" type="application/json">[{"id":"1797607730820","title":"Why should the monarchy exist?","category":"Essay","date":"2026-12-18","standfirst":"The British royal family have been maintaining their economic privileges, and heightened position in society since 927. Is it time for Britain to move on and no longer endorse and legitimate nepotism in society?","cover":"","body":"I will continue..."}]</script>
 
   <script>
     const STORAGE_KEY = 'newspaper_blog_posts_v1';
@@ -535,5 +541,6 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     showHome();
   </script>
-</body>
-</html>
+
+
+</body></html>
