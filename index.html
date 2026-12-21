@@ -21,6 +21,13 @@
     a:hover { text-decoration: underline; }
     button { font-family: inherit; cursor: pointer; }
 
+    /* Links inside articles */
+    .article-body a, .editor-body a {
+      color: #052962;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     /* Masthead */
     .masthead {
       position: relative;
@@ -88,15 +95,13 @@
       top: calc(100% + 0.35rem);
       background: #fcfbf9;
       border: 1px solid #121212;
-      min-width: 170px;
+      min-width: 190px;
       z-index: 100;
       text-align: left;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     }
 
-    .dropdown-menu.open {
-      display: block;
-    }
+    .dropdown-menu.open { display: block; }
 
     .dropdown-menu button {
       display: block;
@@ -113,14 +118,8 @@
       color: #121212;
     }
 
-    .dropdown-menu button:last-child {
-      border-bottom: 0;
-    }
-
-    .dropdown-menu button:hover {
-      background: #121212;
-      color: #fcfbf9;
-    }
+    .dropdown-menu button:last-child { border-bottom: 0; }
+    .dropdown-menu button:hover { background: #121212; color: #fcfbf9; }
 
     .nav-btn {
       background: none;
@@ -133,10 +132,7 @@
       color: #121212;
     }
 
-    .nav-btn.primary {
-      background: #121212;
-      color: #fcfbf9;
-    }
+    .nav-btn.primary { background: #121212; color: #fcfbf9; }
 
     /* Typography & Meta */
     .meta {
@@ -171,7 +167,6 @@
     }
     .lead h2:hover { text-decoration: underline; }
 
-    /* Smaller subtext under headline */
     .standfirst {
       font-size: 0.95rem;
       line-height: 1.5;
@@ -197,11 +192,7 @@
       gap: 2rem;
     }
 
-    .card {
-      border-top: 1px solid #d4d2cd;
-      padding-top: 0.75rem;
-    }
-
+    .card { border-top: 1px solid #d4d2cd; padding-top: 0.75rem; }
     .card h3 {
       font-size: 1.35rem;
       line-height: 1.2;
@@ -238,12 +229,7 @@
     }
 
     /* Clean Editor */
-    .editor-panel {
-      max-width: 720px;
-      margin: 0 auto;
-      display: none;
-    }
-
+    .editor-panel { max-width: 720px; margin: 0 auto; display: none; }
     .editor-panel.active { display: block; }
 
     .field { margin-bottom: 1rem; }
@@ -335,7 +321,10 @@
       <div class="dropdown-menu" id="dropdown-menu">
         <button onclick="withPin(() => openEditor())">+ Write Essay</button>
         <button onclick="withPin(() => exportHTML())">Export HTML</button>
+        <button onclick="withPin(() => exportBackup())">Save Backup (JSON)</button>
+        <button onclick="withPin(() => document.getElementById('import-backup').click())">Import Backup (JSON)</button>
       </div>
+      <input type="file" id="import-backup" accept="application/json" class="hidden" onchange="importBackup(this)">
     </div>
 
     <h1><a href="#" onclick="showHome(); return false;" id="site-title">Ahah Shush</a></h1>
@@ -389,6 +378,7 @@
           <button type="button" onclick="fmt('formatBlock', 'h3')">H3</button>
           <button type="button" onclick="fmt('formatBlock', 'blockquote')">Quote</button>
           <button type="button" onclick="fmt('insertUnorderedList')">List</button>
+          <button type="button" onclick="insertLink()">Link</button>
           <button type="button" onclick="document.getElementById('ed-inline-img').click()">+ Insert Image</button>
           <input type="file" id="ed-inline-img" accept="image/*" class="hidden" onchange="insertInlineImage(this)">
         </div>
@@ -592,6 +582,13 @@
       document.execCommand(cmd, false, val);
     }
 
+    function insertLink() {
+      const url = prompt('Enter URL (include https://):');
+      if (!url) return;
+      document.getElementById('ed-body').focus();
+      document.execCommand('createLink', false, url);
+    }
+
     function saveArticle() {
       const title = document.getElementById('ed-title').value.trim();
       if (!title) { alert('Add a headline first.'); return; }
@@ -631,6 +628,34 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'index.html';
       a.click();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(posts, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ahah-shush-backup.json';
+      a.click();
+    }
+
+    function importBackup(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error();
+          posts = imported;
+          persist();
+          showHome();
+          alert('Backup restored!');
+        } catch (err) {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+      input.value = '';
     }
 
     document.getElementById('year').textContent = new Date().getFullYear();
