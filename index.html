@@ -21,7 +21,6 @@
     a:hover { text-decoration: underline; }
     button { font-family: inherit; cursor: pointer; }
 
-    /* Links inside articles */
     .article-body a, .editor-body a {
       color: #052962;
       text-decoration: underline;
@@ -84,9 +83,7 @@
       padding: 0.35rem 0.55rem;
     }
 
-    .burger-btn:hover {
-      border-color: #121212;
-    }
+    .burger-btn:hover { border-color: #121212; }
 
     .dropdown-menu {
       display: none;
@@ -95,7 +92,7 @@
       top: calc(100% + 0.35rem);
       background: #fcfbf9;
       border: 1px solid #121212;
-      min-width: 190px;
+      min-width: 210px;
       z-index: 100;
       text-align: left;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
@@ -146,7 +143,6 @@
 
     .kicker { color: #052962; font-weight: 700; }
 
-    /* Empty State */
     .empty-state {
       text-align: center;
       padding: 4rem 1rem;
@@ -204,7 +200,7 @@
 
     /* Article Reader */
     .article-view { max-width: 680px; margin: 0 auto; }
-    .article-view h2 { font-size: 2.4rem; line-height: 1.1; margin-bottom: 0.6rem; }
+    .article-view h2 { font-size: 2.4rem; line-height: 1.1; margin-bottom: 0.9rem; }
     .article-body { font-size: 1.12rem; line-height: 1.75; margin-top: 1.5rem; }
     .article-body p { margin-bottom: 1.2rem; }
     .article-body h3 { font-size: 1.4rem; margin: 1.75rem 0 0.6rem; }
@@ -228,9 +224,9 @@
       letter-spacing: 0.05em;
     }
 
-    /* Clean Editor */
-    .editor-panel { max-width: 720px; margin: 0 auto; display: none; }
-    .editor-panel.active { display: block; }
+    /* Editor & Settings Panels */
+    .editor-panel, .settings-panel { max-width: 720px; margin: 0 auto; display: none; }
+    .editor-panel.active, .settings-panel.active { display: block; }
 
     .field { margin-bottom: 1rem; }
     .field label {
@@ -244,6 +240,7 @@
     }
 
     .field input[type="text"],
+    .field input[type="password"],
     .field input[type="date"],
     .field textarea {
       width: 100%;
@@ -298,6 +295,15 @@
       gap: 0.75rem;
       margin-top: 1.25rem;
       justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-note {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.8rem;
+      color: #444;
+      margin-top: 0.5rem;
     }
 
     footer {
@@ -320,7 +326,8 @@
       <button class="burger-btn" id="burger-btn" aria-label="Menu" onclick="toggleMenu(event)">&#9776;</button>
       <div class="dropdown-menu" id="dropdown-menu">
         <button onclick="withPin(() => openEditor())">+ Write Essay</button>
-        <button onclick="withPin(() => exportHTML())">Export HTML</button>
+        <button onclick="withPin(() => pushJsonToGitHub())">Publish to GitHub</button>
+        <button onclick="withPin(() => openSettings())">GitHub Key &amp; Repo</button>
         <button onclick="withPin(() => exportBackup())">Save Backup (JSON)</button>
         <button onclick="withPin(() => document.getElementById('import-backup').click())">Import Backup (JSON)</button>
       </div>
@@ -335,11 +342,45 @@
   </header>
 
   <main>
-    <!-- Front Page View -->
     <section id="home-view"></section>
-
-    <!-- Single Article View -->
     <section id="article-view" class="article-view hidden"></section>
+
+    <!-- GitHub Sync Settings -->
+    <section id="settings-view" class="settings-panel">
+      <div class="row">
+        <div class="field">
+          <label for="gh-owner">GitHub Owner</label>
+          <input type="text" id="gh-owner" placeholder="blmulvey90-tech">
+        </div>
+        <div class="field">
+          <label for="gh-repo">Repository Name</label>
+          <input type="text" id="gh-repo" placeholder="page">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="gh-branch">Branch</label>
+          <input type="text" id="gh-branch" placeholder="main">
+        </div>
+        <div class="field">
+          <label for="gh-path">JSON File Path</label>
+          <input type="text" id="gh-path" placeholder="posts.json">
+        </div>
+      </div>
+      <div class="field">
+        <label for="gh-token">Fine-Grained Personal Access Token (Contents: Read &amp; Write)</label>
+        <input type="password" id="gh-token" placeholder="github_pat_...">
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="gh-remember"> Save token in this browser's localStorage (uncheck for session-only)</label>
+      </div>
+      <p class="status-note" id="gh-status"></p>
+      <div class="editor-footer">
+        <button class="nav-btn" onclick="showHome()">Cancel</button>
+        <button class="nav-btn" onclick="saveGitHubConfig()">Save Settings</button>
+        <button class="nav-btn primary" onclick="pushJsonToGitHub()">Save &amp; Push JSON</button>
+      </div>
+    </section>
 
     <!-- Editor View -->
     <section id="editor-view" class="editor-panel">
@@ -360,7 +401,7 @@
       </div>
 
       <div class="field">
-        <label for="ed-standfirst">Standfirst (Short Summary)</label>
+        <label for="ed-standfirst">Standfirst (Front Page Summary Only)</label>
         <input type="text" id="ed-standfirst" placeholder="One or two sentences summarising your piece">
       </div>
 
@@ -387,7 +428,8 @@
 
       <div class="editor-footer">
         <button class="nav-btn" onclick="showHome()">Cancel</button>
-        <button class="nav-btn primary" onclick="saveArticle()">Publish</button>
+        <button class="nav-btn" onclick="saveArticle(false)">Publish Local</button>
+        <button class="nav-btn primary" onclick="saveArticle(true)">Publish &amp; Push JSON</button>
       </div>
     </section>
   </main>
@@ -396,15 +438,57 @@
     <p>&copy; <span id="year">2026</span></p>
   </footer>
 
-  <!-- Stored posts live here when exported to GitHub Pages -->
   <script id="baked-posts" type="application/json">[]</script>
 
   <script>
     const STORAGE_KEY = 'newspaper_blog_posts_v1';
+    const GH_CFG_KEY = 'newspaper_gh_cfg_v1';
+    const GH_TOKEN_KEY = 'newspaper_gh_token_v1';
     const ADMIN_PIN = '4566';
     const SESSION_KEY = 'blog_pin_unlocked';
     let editingId = null;
     let coverDataUrl = '';
+    let sessionToken = '';
+
+    const defaultGhConfig = {
+      owner: 'blmulvey90-tech',
+      repo: 'page',
+      branch: 'main',
+      path: 'posts.json',
+      remember: false
+    };
+
+    function getGhConfig() {
+      try {
+        return { ...defaultGhConfig, ...JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}') };
+      } catch (e) {
+        return { ...defaultGhConfig };
+      }
+    }
+
+    function getGhToken() {
+      return sessionToken || localStorage.getItem(GH_TOKEN_KEY) || '';
+    }
+
+    function saveGitHubConfig() {
+      const cfg = {
+        owner: document.getElementById('gh-owner').value.trim() || defaultGhConfig.owner,
+        repo: document.getElementById('gh-repo').value.trim() || defaultGhConfig.repo,
+        branch: document.getElementById('gh-branch').value.trim() || defaultGhConfig.branch,
+        path: (document.getElementById('gh-path').value.trim() || defaultGhConfig.path).replace(/^\/+/, ''),
+        remember: document.getElementById('gh-remember').checked
+      };
+      const token = document.getElementById('gh-token').value.trim();
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+      sessionToken = token;
+      if (cfg.remember && token) {
+        localStorage.setItem(GH_TOKEN_KEY, token);
+      } else {
+        localStorage.removeItem(GH_TOKEN_KEY);
+      }
+      document.getElementById('gh-status').textContent = 'GitHub settings saved.';
+      return { cfg, token };
+    }
 
     function toggleMenu(e) {
       e.stopPropagation();
@@ -435,7 +519,7 @@
       }
     }
 
-    function loadPosts() {
+    function loadLocalPosts() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try { return JSON.parse(saved); } catch (e) {}
@@ -444,10 +528,100 @@
       try { return JSON.parse(baked || '[]'); } catch (e) { return []; }
     }
 
-    let posts = loadPosts();
+    let posts = loadLocalPosts();
 
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    async function syncRemotePosts() {
+      const cfg = getGhConfig();
+      const url = `${cfg.path}?t=${Date.now()}`;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (Array.isArray(remote) && (remote.length || !localStorage.getItem(STORAGE_KEY))) {
+          posts = remote;
+          persist();
+          if (!document.getElementById('home-view').classList.contains('hidden')) {
+            renderHome();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function pushJsonToGitHub() {
+      closeMenu();
+      let { cfg, token } = !document.getElementById('settings-view').classList.contains('active')
+        ? { cfg: getGhConfig(), token: getGhToken() }
+        : saveGitHubConfig();
+
+      if (!token) {
+        openSettings();
+        document.getElementById('gh-status').textContent = 'Enter a GitHub token first.';
+        return false;
+      }
+
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        let sha;
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          const err = await getRes.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub GET failed (${getRes.status})`);
+        }
+
+        const content = utf8ToBase64(JSON.stringify(posts, null, 2) + '\n');
+        const body = {
+          message: `Update ${cfg.path}`,
+          content,
+          branch: cfg.branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiBase, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub PUT failed (${putRes.status})`);
+        }
+
+        const msg = `Pushed ${posts.length} essay(s) to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.path}).`;
+        if (!document.getElementById('settings-view').classList.contains('active')) {
+          alert(msg);
+        } else {
+          document.getElementById('gh-status').textContent = msg;
+        }
+        return true;
+      } catch (err) {
+        const msg = `GitHub sync failed: ${err.message}`;
+        if (!document.getElementById('settings-view').classList.contains('active')) {
+          alert(msg);
+        } else {
+          document.getElementById('gh-status').textContent = msg;
+        }
+        return false;
+      }
     }
 
     function formatDate(iso) {
@@ -456,12 +630,33 @@
       return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-    function showHome() {
-      closeMenu();
-      document.getElementById('home-view').classList.remove('hidden');
+    function hideAllViews() {
+      document.getElementById('home-view').classList.add('hidden');
       document.getElementById('article-view').classList.add('hidden');
       document.getElementById('editor-view').classList.remove('active');
+      document.getElementById('settings-view').classList.remove('active');
+    }
+
+    function showHome() {
+      closeMenu();
+      hideAllViews();
+      document.getElementById('home-view').classList.remove('hidden');
       renderHome();
+    }
+
+    function openSettings() {
+      closeMenu();
+      hideAllViews();
+      const cfg = getGhConfig();
+      document.getElementById('gh-owner').value = cfg.owner;
+      document.getElementById('gh-repo').value = cfg.repo;
+      document.getElementById('gh-branch').value = cfg.branch;
+      document.getElementById('gh-path').value = cfg.path;
+      document.getElementById('gh-remember').checked = !!cfg.remember;
+      document.getElementById('gh-token').value = getGhToken();
+      document.getElementById('gh-status').textContent = '';
+      document.getElementById('settings-view').classList.add('active');
+      window.scrollTo(0, 0);
     }
 
     function renderHome() {
@@ -501,8 +696,7 @@
     function openArticle(id) {
       const p = posts.find(x => x.id === id);
       if (!p) return;
-      document.getElementById('home-view').classList.add('hidden');
-      document.getElementById('editor-view').classList.remove('active');
+      hideAllViews();
       const view = document.getElementById('article-view');
       view.classList.remove('hidden');
       view.innerHTML = `
@@ -515,7 +709,6 @@
         </div>
         <div class="meta"><span class="kicker">${p.category || 'Essay'}</span> &middot; <time>${formatDate(p.date)}</time></div>
         <h2>${p.title}</h2>
-        ${p.standfirst ? `<p class="standfirst">${p.standfirst}</p>` : ''}
         ${p.cover ? `<figure><img src="${p.cover}" alt=""></figure>` : ''}
         <div class="article-body">${p.body}</div>
       `;
@@ -525,8 +718,7 @@
     function openEditor(id = null) {
       editingId = id;
       coverDataUrl = '';
-      document.getElementById('home-view').classList.add('hidden');
-      document.getElementById('article-view').classList.add('hidden');
+      hideAllViews();
       document.getElementById('editor-view').classList.add('active');
       document.getElementById('ed-cover').value = '';
       document.getElementById('ed-cover-preview').innerHTML = '';
@@ -589,7 +781,7 @@
       document.execCommand('createLink', false, url);
     }
 
-    function saveArticle() {
+    async function saveArticle(shouldPush = false) {
       const title = document.getElementById('ed-title').value.trim();
       if (!title) { alert('Add a headline first.'); return; }
 
@@ -609,6 +801,10 @@
         posts.unshift(post);
       }
       persist();
+      if (shouldPush) {
+        const ok = await pushJsonToGitHub();
+        if (!ok) return;
+      }
       showHome();
     }
 
@@ -619,22 +815,11 @@
       showHome();
     }
 
-    function exportHTML() {
-      const doc = document.documentElement.cloneNode(true);
-      const baked = doc.querySelector('#baked-posts');
-      if (baked) baked.textContent = JSON.stringify(posts);
-      const blob = new Blob(['<!DOCTYPE html>\n' + doc.outerHTML], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'index.html';
-      a.click();
-    }
-
     function exportBackup() {
       const blob = new Blob([JSON.stringify(posts, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'ahah-shush-backup.json';
+      a.download = 'posts.json';
       a.click();
     }
 
@@ -660,6 +845,7 @@
 
     document.getElementById('year').textContent = new Date().getFullYear();
     showHome();
+    syncRemotePosts();
   </script>
 </body>
 </html>
