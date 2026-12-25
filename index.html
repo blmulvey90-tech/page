@@ -12,7 +12,7 @@
       color: #121212;
       font-family: Georgia, "Times New Roman", serif;
       line-height: 1.65;
-      max-width: 960px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 2rem 1.5rem 4rem;
     }
@@ -316,7 +316,144 @@
       text-align: center;
     }
 
-    .hidden { display: none !important; }
+
+    /* Main editorial layout and advertising rail */
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      column-gap: 2.5rem;
+      align-items: start;
+    }
+
+    main > section {
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .ad-rail {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .ad-unit {
+      border: 1px solid #d4d2cd;
+      background: #f5f3ee;
+      padding: 0.85rem;
+      color: #121212;
+    }
+
+    .ad-label {
+      display: block;
+      margin-bottom: 0.65rem;
+      color: #777;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-align: center;
+    }
+
+    .ad-art {
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0.8rem 0.5rem;
+      background: #202a32;
+      color: #fff;
+    }
+
+    .ad-art .ad-eyebrow {
+      font-size: 0.55rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 0.45rem;
+    }
+
+    .ad-art strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      line-height: 1.05;
+      font-weight: 600;
+    }
+
+    .ad-art span:last-child {
+      font-size: 0.65rem;
+      margin-top: 0.55rem;
+      opacity: 0.8;
+    }
+
+    .ad-copy {
+      padding-top: 0.7rem;
+    }
+
+    .ad-copy h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      line-height: 1.2;
+      margin-bottom: 0.35rem;
+    }
+
+    .ad-copy p {
+      color: #555;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+
+    .ad-text-only {
+      border-top: 3px solid #8b3b2e;
+      background: #fff;
+    }
+
+    .ad-text-only .ad-copy h3 { font-size: 1.15rem; }
+    .ad-text-only .ad-link {
+      display: inline-block;
+      margin-top: 0.65rem;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: minmax(0, 1fr) 165px;
+        column-gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      .ad-rail {
+        position: static;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 2rem;
+      }
+      .ad-unit { padding: 0.65rem; }
+      .ad-art { min-height: 100px; }
+    }
+
+    @media (max-width: 420px) {
+      .ad-rail { grid-template-columns: 1fr; }
+    }
+\n    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -432,6 +569,43 @@
         <button class="nav-btn primary" onclick="saveArticle(true)">Publish &amp; Push JSON</button>
       </div>
     </section>
+
+    <aside class="ad-rail" id="ad-rail" aria-label="Advertisements">
+      <div class="ad-unit">
+        <span class="ad-label">ADVERTISEMENT</span>
+        <div class="ad-art">
+          <span class="ad-eyebrow">A little more curiosity</span>
+          <strong>The Long Read</strong>
+          <span>Ideas worth your time.</span>
+        </div>
+        <div class="ad-copy">
+          <h3>Make room for a different perspective.</h3>
+          <p>A fictional advert for a weekly collection of thoughtful writing.</p>
+        </div>
+      </div>
+
+      <div class="ad-unit ad-text-only">
+        <span class="ad-label">ADVERTISEMENT</span>
+        <div class="ad-copy">
+          <h3>Independent thinking starts here.</h3>
+          <p>Discover essays, books and conversations that challenge the obvious.</p>
+          <span class="ad-link">Explore the reading list</span>
+        </div>
+      </div>
+
+      <div class="ad-unit">
+        <span class="ad-label">ADVERTISEMENT</span>
+        <div class="ad-art" style="background:#e8e1d5;color:#24211d;">
+          <span class="ad-eyebrow">The weekend edit</span>
+          <strong>Read<br>something new.</strong>
+          <span>Fictional partner promotion</span>
+        </div>
+        <div class="ad-copy">
+          <h3>Good ideas travel.</h3>
+          <p>A small space for books, culture and independent projects.</p>
+        </div>
+      </div>
+    </aside>
   </main>
 
   <footer>
@@ -635,12 +809,14 @@
       document.getElementById('article-view').classList.add('hidden');
       document.getElementById('editor-view').classList.remove('active');
       document.getElementById('settings-view').classList.remove('active');
+      document.getElementById('ad-rail').classList.add('hidden');
     }
 
     function showHome() {
       closeMenu();
       hideAllViews();
       document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('ad-rail').classList.remove('hidden');
       renderHome();
     }
 
@@ -699,6 +875,7 @@
       hideAllViews();
       const view = document.getElementById('article-view');
       view.classList.remove('hidden');
+      document.getElementById('ad-rail').classList.remove('hidden');
       view.innerHTML = `
         <div class="article-actions">
           <a href="#" onclick="showHome(); return false;">&larr; Front Page</a>
